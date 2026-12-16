@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
@@ -35,7 +36,13 @@ function Gate() {
   );
 }
 
-export default function RootLayout() {
+// 앱 오류를 Sentry로 보낸다. 주소(EXPO_PUBLIC_SENTRY_DSN)가 없으면 꺼진 채로 둔다
+const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN;
+Sentry.init({ dsn, enabled: !!dsn, environment: __DEV__ ? 'development' : 'production' });
+
+export default Sentry.wrap(RootLayout);
+
+function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>

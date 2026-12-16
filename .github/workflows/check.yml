@@ -1,0 +1,27 @@
+# PR을 올리거나 main에 합칠 때마다 테스트와 타입 검사를 자동으로 돌린다
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Expo가 개발 중에 만드는 타입 파일(깃에 안 올림)을 대신 만든다
+      - run: |
+          for a in driver customer; do echo '/// <reference types="expo/types" />' > apps/$a/expo-env.d.ts; done
+      - run: npm test
+      - run: npm run typecheck
+      - run: npx tsc --noEmit -p apps/admin
+      - run: npx tsc --noEmit -p apps/driver
+      - run: npx tsc --noEmit -p apps/customer
