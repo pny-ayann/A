@@ -2,7 +2,7 @@ import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 import { supabase } from '../supabase';
 import { readBytes } from './image';
-import { classifyError, storagePath, type QueueItem } from './queue';
+import { classifyError, docRow, photoRow, storagePath, type QueueItem } from './queue';
 
 type Err = { message?: string; statusCode?: string | number; code?: string } | null;
 
@@ -38,12 +38,9 @@ export async function uploadOne(i: QueueItem): Promise<'ok' | 'retry' | 'gone' |
     ({ error: rowErr } = await supabase.from('fuel_receipts').insert({ id: i.id, order_id: i.orderId, amount: i.amount, path }));
   } else if (i.phase === 'docs' && i.slot) {
     // 서류 칸: 다시 찍으면 같은 줄을 덮어쓰고, 서버가 '관제 확인 중'으로 되돌린다
-    ({ error: rowErr } = await supabase.from('order_documents').upsert(
-      { order_id: i.orderId, slot: i.slot, path, taken_at: i.takenAt, source }, { onConflict: 'order_id,slot' }));
+    ({ error: rowErr } = await supabase.from('order_documents').upsert(docRow(i, path), { onConflict: 'order_id,slot' }));
   } else if (i.slot) {
-    ({ error: rowErr } = await supabase.from('order_photos').upsert(
-      { order_id: i.orderId, phase: i.phase, slot: i.slot, path, taken_at: i.takenAt, lat: i.lat, lng: i.lng, source },
-      { onConflict: 'order_id,phase,slot' }));
+    ({ error: rowErr } = await supabase.from('order_photos').upsert(photoRow(i, path), { onConflict: 'order_id,phase,slot' }));
   } else {
     ({ error: rowErr } = await supabase.from('order_photos').insert(
       { id: i.id, order_id: i.orderId, phase: i.phase, slot: null, path, taken_at: i.takenAt, lat: i.lat, lng: i.lng, source }));

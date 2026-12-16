@@ -40,6 +40,9 @@ const withReason = (text: string, reason: string | null | undefined) => (reason 
 export type EventLike = { type: string; from_status?: string | null; to_status?: string | null; reason?: string | null; data?: unknown };
 
 /** 이력 한 줄을 한국어로 */
+/** 휴대폰 AI가 찾은 차 사진 문제 */
+export const AI_WARNING_LABEL: Record<string, string> = { car_cut: '차 잘림', no_car: '차 안 보임' };
+
 export function describeEvent(e: EventLike): string {
   const data = (e.data ?? {}) as Record<string, unknown>;
   switch (e.type) {
@@ -61,6 +64,8 @@ export function describeEvent(e: EventLike): string {
       return data.ok ? `서류 인정: ${String(data.label)}` : `서류 불인정: ${String(data.label)} — ${e.reason ?? ''}`;
     case 'photo_reject':
       return `사진 불인정: ${data.phase === 'dropoff' ? '도착' : '출발'} ${SLOT_LABEL[data.slot as PhotoSlot] ?? String(data.slot)} — ${e.reason ?? ''}`;
+    case 'ai_clear':
+      return `AI 경고 풀기: ${data.phase === 'dropoff' ? '도착' : '출발'} ${SLOT_LABEL[data.slot as PhotoSlot] ?? String(data.slot)} (${AI_WARNING_LABEL[String(data.warning)] ?? String(data.warning)})`;
     case 'released':
       return withReason('기사 반납', e.reason);
     case 'unassigned':

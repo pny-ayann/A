@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../supabase';
 import { useFocusedInterval } from '../useInterval';
 import type { DocState, Missing } from './progress';
+import { aiReasons } from '../photos/aiRules';
 
 export type Stop = {
   address: string; detail: string | null; area: string | null; lat: number | null; lng: number | null;
@@ -51,6 +52,7 @@ export function useOrder(id: string, myId: string | undefined) {
   const [docs, setDocs] = useState<DocInfo | null>(null);
   // 관제가 불인정한 차량 사진 칸과 이유 (단계별)
   const [rejected, setRejected] = useState<{ pickup: Record<string, string>; dropoff: Record<string, string> }>({ pickup: {}, dropoff: {} });
+  const [aiFlagged, setAiFlagged] = useState<{ pickup: Record<string, string>; dropoff: Record<string, string> }>({ pickup: {}, dropoff: {} });
 
   const load = useCallback(async () => {
     const { data: r, error } = await supabase.from('orders').select('*').eq('id', id).maybeSingle();
@@ -61,15 +63,20 @@ export function useOrder(id: string, myId: string | undefined) {
       supabase.from('order_missions').select('missions(name)').eq('order_id', id),
       r.status === 'assigned' || r.status === 'arrived_pickup' ? supabase.rpc('missing_photos', { p_order_id: id, p_phase: 'pickup' }) : NONE,
       r.status === 'driving' ? supabase.rpc('missing_photos', { p_order_id: id, p_phase: 'dropoff' }) : NONE,
-      supabase.from('order_photos').select('phase, slot, rejected_reason').eq('order_id', id).not('rejected_reason', 'is', null),
+      supabase.from('order_photos').select('phase, slot, rejected_reason, ai_warning, ai_cleared_at').eq('order_id', id)
+        .or('rejected_reason.not.is.null,ai_warning.not.is.null'),
     ]);
     setMissing({ pickup: (mp.data ?? []) as string[], dropoff: (md.data ?? []) as string[] });
     setDocs(r.kind === 'docs' ? await loadDocs(id, r.capital_company_id as string | null) : null);
-    const rej = { pickup: {} as Record<string, string>, dropoff: {} as Record<string, string> };
-    for (const p of (rj.data ?? []) as { phase: string; slot: string | null; rejected_reason: string }[]) {
-      if (p.slot && (p.phase === 'pickup' || p.phase === 'dropoff')) rej[p.phase][p.slot] = p.rejected_reason;
+    const rows = (rj.data ?? []) as { phase: string; slot: string | null; rejected_reason: string | null; ai_warning: string | null; ai_cleared_at: string | null }[];
+    // AI 경고(관제가 안 푼 것) 위에 관제 불인정 이유를 덮는다 (불인정이 먼저)
+    const ai = aiReasons(rows);
+    const rej = { pickup: { ...ai.pickup }, dropoff: { ...ai.dropoff } };
+    for (const p of rows) {
+      if (p.slot && p.rejected_reason && (p.phase === 'pickup' || p.phase === 'dropoff')) rej[p.phase][p.slot] = p.rejected_reason;
     }
     setRejected(rej);
+    setAiFlagged(ai);
     setOrder({
       ...(r as unknown as MyOrder),
       pickup: stop(r, 'pickup'),
@@ -90,10 +97,12 @@ export function useOrder(id: string, myId: string | undefined) {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` }, () => void load())
       // 관제가 서류를 인정·불인정하면 바로 보이게
       .on('postgres_changes', { event: '*', schema: 'public', table: 'order_documents', filter: `order_id=eq.${id}` }, () => void load())
+      // 관제가 AI 경고를 풀거나 사진을 불인정하면 이력이 남으니 바로 다시 읽는다
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'order_events', filter: `order_id=eq.${id}` }, () => void load())
       .subscribe());
   }, [id, load]);
 
-  return { order, missing, gone, settings, docs, rejected, reload: load };
+  return { order, missing, gone, settings, docs, rejected, aiFlagged, reload: load };
 }
 
 export type ActiveRow = {

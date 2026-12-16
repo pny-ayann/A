@@ -1,10 +1,14 @@
-import { PHOTO_SLOTS, SLOT_LABEL } from '@/lib/orders/actions';
+import { AI_WARNING_LABEL, PHOTO_SLOTS, SLOT_LABEL } from '@/lib/orders/actions';
+import { AiClear } from './AiClear';
 import { PhotoReject } from './PhotoReject';
 
 export type SignedPhoto = {
   id: string; phase: string; slot: string | null; url: string | null; taken_at: string | null; rejected_reason: string | null;
   /** 휴대폰 갤러리에서 고른 사진 (찍은 시각·위치를 믿을 수 없음) */
   fromGallery: boolean;
+  /** 휴대폰 AI가 찾은 문제 ('car_cut' | 'no_car'), 관제가 풀었는지 */
+  aiWarning: string | null;
+  aiCleared: boolean;
 };
 
 const GalleryTag = () =>
@@ -49,6 +53,12 @@ export function PhotoGrid({ orderId, photos, receipts, rejectable }: {
                   <Thumb url={p?.url ?? null} label={SLOT_LABEL[slot]} />
                   <figcaption className="text-center text-xs text-slate-500">{SLOT_LABEL[slot]} {p?.fromGallery && <GalleryTag />}</figcaption>
                   {p?.rejected_reason && <p className="text-center text-xs text-red-700">✗ 불인정: {p.rejected_reason}</p>}
+                  {p?.aiWarning && (p.aiCleared
+                    ? <p className="text-center text-xs text-slate-400">AI 경고 풀림</p>
+                    : <>
+                        <p className="text-center text-xs text-red-600">AI 경고: {AI_WARNING_LABEL[p.aiWarning] ?? p.aiWarning}</p>
+                        <AiClear orderId={orderId} photoId={p.id} />
+                      </>)}
                   {p && !p.rejected_reason && rejectable === phase && <PhotoReject orderId={orderId} photoId={p.id} />}
                 </figure>
               );

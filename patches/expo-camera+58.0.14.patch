@@ -1,0 +1,17 @@
+diff --git a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+index a676d64..5635d7a 100644
+--- a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
++++ b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+@@ -680,9 +680,9 @@ class ExpoCameraView(
+   }
+ 
+   private fun setCameraZoom(value: Float) {
+-    val maxZoomRatio = camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 1f
+-    val targetZoomRatio = max(1f, min(maxZoomRatio, value.coerceIn(0f, 1f) * maxZoomRatio))
+-    camera?.cameraControl?.setZoomRatio(targetZoomRatio)
++    // takson patch: zoom = 배율 그대로 (0.5 = 넓게). 휴대폰이 되는 범위로 자른다
++    val zoomState = camera?.cameraInfo?.zoomState?.value
++    camera?.cameraControl?.setZoomRatio(value.coerceIn(zoomState?.minZoomRatio ?: 1f, zoomState?.maxZoomRatio ?: 1f))
+   }
+ 
+   private fun observeCameraState(cameraInfo: CameraInfo) {
