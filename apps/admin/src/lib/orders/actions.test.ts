@@ -127,3 +127,8 @@ test('인감 수를 바꾸면 seal_count도 보낸다', () => {
 test('경유지·미션·인감 수 수정 이력', () => {
   expect(describeEvent({ type: 'edit', data: ['waypoints', 'missions', 'seal_count'] })).toBe('수정: 경유지, 미션, 인감 수');
 });
+
+test('AI 경고 풀기 이력', () => {
+  expect(describeEvent({ type: 'ai_clear', data: { phase: 'pickup', slot: 'front', warning: 'car_cut' } }))
+    .toBe('AI 경고 풀기: 출발 앞 (차 잘림)');
+});

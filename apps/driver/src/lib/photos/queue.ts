@@ -1,3 +1,4 @@
+import type { AiWarning } from './aiRules';
 /**
  * 사진·영수증 업로드 대기열 (순수 함수). 신호가 없을 때 찍은 것을 휴대폰에 두었다가 차례로 올린다.
  * 저장(AsyncStorage)과 실제 업로드는 PhotoQueueProvider / uploader 가 한다.
@@ -19,9 +20,22 @@ export type QueueItem = {
   amount: number | null;
   attempts: number;
   nextTryAt: number;
-  /** 갤러리에서 고른 사진 (없으면 앱 카메라) */
-  source?: 'camera' | 'gallery';
+  /** 갤러리에서 고름 / 구글 문서 스캐너 (없으면 앱 카메라) */
+  source?: 'camera' | 'gallery' | 'scanner';
+  /** 휴대폰 AI가 찾은 차 사진 문제 (없으면 경고 없음·검사 안 함) */
+  aiWarning?: AiWarning | null;
 };
+
+/** 차량 칸 사진 표 줄. 다시 찍어 경고 없이 올리면 옛 경고가 지워지게 ai_warning은 늘 적는다 */
+export function photoRow(i: QueueItem, path: string) {
+  return { order_id: i.orderId, phase: i.phase, slot: i.slot, path, taken_at: i.takenAt, lat: i.lat, lng: i.lng,
+    source: i.source ?? 'camera', ai_warning: i.aiWarning ?? null };
+}
+
+/** 서류 칸 표 줄. 다시 찍으면 같은 줄을 덮어쓰니 출처도 늘 적는다 */
+export function docRow(i: QueueItem, path: string) {
+  return { order_id: i.orderId, slot: i.slot, path, taken_at: i.takenAt, source: i.source ?? 'camera' };
+}
 
 /** 서버 저장소 경로 규칙 (supabase/migrations/20261116000007_storage.sql 맨 위 주석) */
 export function storagePath(i: QueueItem): { bucket: 'order-photos' | 'receipts'; path: string } {

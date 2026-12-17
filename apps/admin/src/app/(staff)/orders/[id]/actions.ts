@@ -105,6 +105,15 @@ export async function reviewDocument(orderId: string, docId: string, ok: boolean
 }
 
 /** 차량 사진 불인정 (다시 찍을 수 있는 동안만) */
+/** 휴대폰 AI 경고가 틀렸을 때 그 사진 칸을 통과시킨다 */
+export async function clearAiWarning(orderId: string, photoId: string): Promise<Result> {
+  const supabase = await staff();
+  if (!supabase) return LOGIN_NEEDED;
+  const { error } = await supabase.rpc('clear_ai_warning', { p_photo_id: photoId });
+  if (error) return { ok: false, message: error.message.includes('INVALID_TRANSITION') ? '이미 풀렸거나 경고가 없는 사진이에요.' : errorMessage(error.message) };
+  return done(orderId, 'AI 경고를 풀었어요.');
+}
+
 export async function rejectPhoto(orderId: string, photoId: string, reason: string): Promise<Result> {
   const supabase = await staff();
   if (!supabase) return LOGIN_NEEDED;

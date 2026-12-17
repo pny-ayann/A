@@ -24,6 +24,7 @@ type Ctx = {
   late: boolean;
   /** 관제 확인을 기다리는 서류가 있음 */
   docWait: boolean;
+  aiWait: boolean;
 };
 type Names = Pick<Ctx, 'companyName' | 'driverName'>;
 type Col = {
@@ -58,6 +59,7 @@ const COLS: Col[] = [
     <span className={`rounded px-1.5 py-0.5 text-xs ${STATUS_COLOR[o.status]}`}>{STATUS_LABEL[o.status]}</span>
     {c.late && <span className="ml-1 text-xs font-semibold">배차 늦음</span>}
     {c.docWait && <span className="ml-1 rounded bg-orange-100 px-1 text-xs font-semibold text-orange-800">서류 확인 대기</span>}
+    {c.aiWait && <span className="ml-1 rounded bg-red-100 px-1 text-xs font-semibold text-red-700" title="휴대폰 AI가 차 사진 문제를 찾았어요. 오더를 열어 사진을 보고 풀 수 있어요">AI 경고</span>}
   </> },
 ];
 const IDS = COLS.map(c => c.id);
@@ -100,7 +102,7 @@ function useColumnWidths() {
   return { widths, setWidths, save };
 }
 
-export function OrderTable({ orders, companyName, driverName, selectedId, onSelect, now, alertMin, docWait }: {
+export function OrderTable({ orders, companyName, driverName, selectedId, onSelect, now, alertMin, docWait, aiWait }: {
   orders: OrderRow[];
   companyName: (id: string) => string;
   driverName: (id: string | null) => string;
@@ -109,6 +111,7 @@ export function OrderTable({ orders, companyName, driverName, selectedId, onSele
   now: Date | null;
   alertMin: number;
   docWait: Set<string>;
+  aiWait: Set<string>;
 }) {
   const { order, move, reset } = useColumnOrder();
   const [dragging, setDragging] = useState<string | null>(null);
@@ -189,7 +192,7 @@ export function OrderTable({ orders, companyName, driverName, selectedId, onSele
         {rows.map(o => {
           const late = now !== null && isUnassignedOverdue(o, now, alertMin);
           const selected = o.id === selectedId;
-          const ctx: Ctx = { companyName, driverName, late, docWait: docWait.has(o.id) };
+          const ctx: Ctx = { companyName, driverName, late, docWait: docWait.has(o.id), aiWait: aiWait.has(o.id) };
           return (
             <tr key={o.id} tabIndex={0} title="두 번 누르면 상세, 오른쪽 클릭하면 상태 바꾸기"
               onClick={() => onSelect(o.id)}

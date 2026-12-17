@@ -33,6 +33,8 @@ export function OrderBoard({ initialOrders, companies, drivers, alertMin, initia
   const [now, setNow] = useState<Date | null>(null);
   // 관제 확인을 기다리는 서류가 있는 오더 (기사님이 출발을 못 하고 기다림)
   const [docWait, setDocWait] = useState<Set<string>>(new Set());
+  // 휴대폰 AI 경고가 안 풀린 사진이 있어 기사님이 다음 단계로 못 가는 오더
+  const [aiWait, setAiWait] = useState<Set<string>>(new Set());
 
   // 미배차 경고는 1분마다 다시 계산
   useEffect(() => {
@@ -50,17 +52,27 @@ export function OrderBoard({ initialOrders, companies, drivers, alertMin, initia
         .eq('status', 'pending').eq('orders.status', 'arrived_pickup');
       if (data) setDocWait(new Set((data as { order_id: string }[]).map(d => d.order_id)));
     };
+    const refetchAi = async () => {
+      const { data } = await supabase.from('order_photos').select('order_id, phase, orders!inner(status)')
+        .not('ai_warning', 'is', null).is('ai_cleared_at', null)
+        .in('orders.status', ['assigned', 'arrived_pickup', 'driving']);
+      if (!data) return;
+      const rows = data as unknown as { order_id: string; phase: string; orders: { status: string } }[];
+      // 지금 단계의 사진만 (출발 사진은 운행 시작 전, 도착 사진은 운행 중)
+      setAiWait(new Set(rows.filter(r => (r.phase === 'pickup') === (r.orders.status !== 'driving')).map(r => r.order_id)));
+    };
     const refetch = async () => {
       const { data } = await supabase.from('orders').select(ORDER_ROW_COLUMNS)
         .or(`status.in.(open,assigned,arrived_pickup,driving),created_at.gte.${boardSince(new Date())}`)
         .order('created_at', { ascending: false }).limit(500);
       if (data) setOrders(data as OrderRow[]);
-      await refetchDocs();
+      await Promise.all([refetchDocs(), refetchAi()]);
     };
     return subscribeAuthed(supabase, () => supabase.channel('order-board')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' },
         (p: RealtimePostgresChangesPayload<OrderRow>) => setOrders(list => applyChange(list, p as unknown as OrderChange)))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'order_documents' }, () => void refetchDocs())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'order_photos' }, () => void refetchAi())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'driver_locations' }, (p: RealtimePostgresChangesPayload<DriverLocation>) => {
         const row = (p.eventType === 'DELETE' ? p.old : p.new) as DriverLocation;
         setLocations(cur => {
@@ -155,7 +167,7 @@ export function OrderBoard({ initialOrders, companies, drivers, alertMin, initia
 
         <div className="min-h-0 flex-1 overflow-auto rounded border bg-white">
           <OrderTable orders={shown} companyName={companyName} driverName={driverName}
-            selectedId={selectedId} onSelect={setSelectedId} now={now} alertMin={alertMin} docWait={docWait} />
+            selectedId={selectedId} onSelect={setSelectedId} now={now} alertMin={alertMin} docWait={docWait} aiWait={aiWait} />
         </div>
         <p className="mt-1 text-xs text-slate-500">진행 중인 오더와 최근 7일 오더를 보여 줘요. 줄을 누르면 지도에 표시돼요.</p>
       </div>
