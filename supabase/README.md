@@ -15,7 +15,7 @@
 
 **쉬운 방법 (명령어)**: 터미널에서 `npx supabase login`을 한 번 하고 나면 Claude가
 `npx supabase link`와 `npm run db:push`로 한꺼번에 넣어 줄 수 있어요.
-그다음 `npm run seed:dev`로 개발용 계정(dev_admin, dev_op, dev_acc(정산 등급), dev_cust_a, dev_cust_b, dev_driver1, dev_driver2),
+그다음 `npm run seed:dev`로 개발용 계정(dev_admin, dev_op, dev_cust_a, dev_cust_b, dev_driver1, dev_driver2),
 업체, 요금표, 미션을 만들고, `npm run check:dev`로 권한 규칙이 실제 서버에서 동작하는지 확인해요.
 
 **적용한 뒤 꼭:** `supabase/.applied-migration`에 적용한 마지막 파일 번호(예: `20261120000023`)를 적어요.

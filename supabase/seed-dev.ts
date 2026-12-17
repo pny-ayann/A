@@ -51,7 +51,6 @@ async function main() {
 
   await ensureUser('dev_admin', { role: 'staff', staff_level: 'admin', name: '개발관리자', phone: '010-0000-0001' });
   await ensureUser('dev_op', { role: 'staff', staff_level: 'operator', name: '개발관제', phone: '010-0000-0002' });
-  await ensureUser('dev_acc', { role: 'staff', staff_level: 'accounting', name: '개발정산', phone: '010-0000-0009' });
   await ensureUser('dev_cust_a', { role: 'customer', company_id: A, name: '상사A담당', phone: '010-0000-0003' });
   await ensureUser('dev_cust_b', { role: 'customer', company_id: B, name: '상사B담당', phone: '010-0000-0004' });
   await ensureUser('dev_driver1', { role: 'driver', driver_status: 'active', name: '김기사', phone: '010-0000-0005' });
