@@ -133,8 +133,10 @@ test('완료 뒤 현금→후불로 바꾸면 후불 몫은 다음 날 12시부�
   await complete(o, '2026-11-19T21:00:00+09:00');
   await w.db.query(`update orders set payment_method = 'postpaid' where id = $1`, [o]);
   const e = await entries(w.d);
-  expect(e.map(x => [x.kind, x.amount])).toEqual([['cash_fee', -6000], ['settle_adjust', 6000], ['postpaid', 24000]]);
-  expect(iso(e[2]!.withdrawable_at)).toBe('2026-11-20T03:00:00.000Z');
+  // settle_adjust와 postpaid는 같은 순간에 들어가 순서가 정해지지 않는다
+  expect(e.map(x => [x.kind, x.amount])).toEqual(expect.arrayContaining([['cash_fee', -6000], ['settle_adjust', 6000], ['postpaid', 24000]]));
+  expect(e).toHaveLength(3);
+  expect(iso(e.find(x => x.kind === 'postpaid')!.withdrawable_at)).toBe('2026-11-20T03:00:00.000Z');
   expect(await summary(w.d, '2026-11-20T11:59:00+09:00')).toEqual({ balance: 24000, withdrawable: 0, pending: 0 });
 });
 
