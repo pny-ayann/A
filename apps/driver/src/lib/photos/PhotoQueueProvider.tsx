@@ -9,11 +9,12 @@ import { compressPhoto } from './image';
 import { supabase } from '../supabase';
 import { applyResult, due, enqueue, pendingCount, resolveDrop, retryNow, stillQueued, type Lost, type Phase, type QueueItem } from './queue';
 import { deleteLocal, uploadOne } from './uploader';
+import type { AiWarning } from './aiRules';
 
 const KEY = 'photo-queue-v1';
 
 export type Shot = { uri: string; width: number; height: number };
-type Add = { kind: 'photo'; orderId: string; phase: Phase; slot: string | null; fromGallery?: boolean } | { kind: 'receipt'; orderId: string; amount: number };
+type Add = { kind: 'photo'; orderId: string; phase: Phase; slot: string | null; source?: 'camera' | 'gallery' | 'scanner'; aiWarning?: AiWarning | null } | { kind: 'receipt'; orderId: string; amount: number };
 
 type Ctx = {
   items: QueueItem[];
@@ -142,7 +143,7 @@ export function PhotoQueueProvider({ children }: { children: ReactNode }) {
   const add = useCallback(async (shot: Shot, what: Add) => {
     const id = randomUUID();
     // 위치는 압축과 동시에, 길어야 2초만 (지하에서 한 장마다 10초씩 기다리지 않게)
-    const fromGallery = what.kind === 'photo' && !!what.fromGallery;
+    const fromGallery = what.kind === 'photo' && what.source === 'gallery';
     // 갤러리 사진은 지금 위치가 찍은 곳이 아니니 위치를 붙이지 않는다
     const posP = fromGallery ? Promise.resolve(null) : currentPosition(2_000);
     const small = await compressPhoto(shot.uri, shot.width, shot.height);
@@ -155,7 +156,8 @@ export function PhotoQueueProvider({ children }: { children: ReactNode }) {
       slot: what.kind === 'photo' ? what.slot : null,
       amount: what.kind === 'receipt' ? what.amount : null,
       localUri, takenAt: new Date().toISOString(), lat: pos?.lat ?? null, lng: pos?.lng ?? null,
-      attempts: 0, nextTryAt: 0, source: fromGallery ? 'gallery' : 'camera',
+      attempts: 0, nextTryAt: 0,
+      ...(what.kind === 'photo' ? { source: what.source ?? 'camera', aiWarning: what.aiWarning ?? null } : {}),
     };
     // 같은 칸을 다시 찍었으면 예전 파일은 지운다
     const replaced = ref.current.find(x => x.kind === 'photo' && x.slot && x.slot === item.slot && x.orderId === item.orderId && x.phase === item.phase);

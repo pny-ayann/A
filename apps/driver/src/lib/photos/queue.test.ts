@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { applyResult, backoffMs, lostReasons, stillQueued, classifyError, resolveDrop, due, enqueue, pendingCount, retryNow, storagePath, type QueueItem } from './queue';
+import { applyResult, backoffMs, lostReasons, stillQueued, classifyError, resolveDrop, due, enqueue, pendingCount, retryNow, storagePath, photoRow, docRow, type QueueItem } from './queue';
 
 const item = (p: Partial<QueueItem>): QueueItem => ({
   id: 'I1', kind: 'photo', orderId: 'O1', phase: 'pickup', slot: 'front', localUri: 'file:///q/I1.jpg',
@@ -107,4 +107,16 @@ test('파일을 잃은 칸: 이 오더·단계에서 아직 서버에 없는 칸
     { orderId: 'O2', phase: 'pickup' as const, slot: 'right' },
   ];
   expect(lostReasons(lost, 'O1', 'pickup', ['left', 'right'])).toEqual({ left: '파일 없음' });
+});
+
+test('칸 사진 줄은 AI 경고를 늘 적는다(다시 찍어 통과하면 빨간 칸이 풀리게)', () => {
+  const r = photoRow(item({ takenAt: 'T', lat: 1, lng: 2 }), 'O1/pickup/front.jpg');
+  expect(r).toEqual({ order_id: 'O1', phase: 'pickup', slot: 'front', path: 'O1/pickup/front.jpg', taken_at: 'T', lat: 1, lng: 2, source: 'camera', ai_warning: null });
+  expect(photoRow(item({ aiWarning: 'car_cut', source: 'gallery' }), 'p').ai_warning).toBe('car_cut');
+});
+
+test('서류 줄은 출처를 늘 적는다', () => {
+  const d = item({ phase: 'docs', slot: 'seal', takenAt: 'T' });
+  expect(docRow(d, 'O1/docs/seal.jpg')).toEqual({ order_id: 'O1', slot: 'seal', path: 'O1/docs/seal.jpg', taken_at: 'T', source: 'camera' });
+  expect(docRow({ ...d, source: 'scanner' }, 'p')).toMatchObject({ source: 'scanner' });
 });

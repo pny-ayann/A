@@ -1,11 +1,12 @@
 import { errorMessage } from '@takson/shared';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { DocInfo } from '@/lib/orders/useOrder';
 import { usePhotoQueue } from '@/lib/photos/PhotoQueueProvider';
 import { lostReasons } from '@/lib/photos/queue';
 import { photoTodo, stepsParam, type Step } from '@/lib/photos/steps';
+import { useUploadedPhotos } from '@/lib/photos/useUploadedPhotos';
 import { SLOTS } from './PhotoSlots';
 import { supabase } from '@/lib/supabase';
 import { BigButton, color, Notice } from '@/ui/kit';
@@ -26,7 +27,8 @@ export function DocSlots({ orderId, docs, sealCount, capitalId, reload, pickupMi
   /** 출발 사진 빈 칸·불인정 칸: 서류를 다 찍고 이어서 찍는다 */
   pickupMissing?: string[]; pickupRejected?: Record<string, string>;
 }) {
-  const { items, lost } = usePhotoQueue();
+  const { items, lost, uploadedTick } = usePhotoQueue();
+  const uploaded = useUploadedPhotos(orderId, 'docs', uploadedTick);
   const lostDocs = lostReasons(lost, orderId, 'docs', docs.state.missing);
   const [count, setCount] = useState(sealCount ? String(sealCount) : '');
   const [msg, setMsg] = useState<string | null>(null);
@@ -70,10 +72,13 @@ export function DocSlots({ orderId, docs, sealCount, capitalId, reload, pickupMi
       <View style={s.grid}>
         {slots.map(slot => {
           const st = state(slot);
+          // 올리는 중이면 휴대폰 사진, 아니면 올린 사진
+          const photo = items.find(i => i.orderId === orderId && i.phase === 'docs' && i.slot === slot)?.localUri ?? uploaded[slot];
           return (
             <Pressable key={slot} accessibilityRole="button" accessibilityLabel={`${docLabel(slot, docs.examples)} 사진`}
               onPress={() => shoot([slot])}
               style={[s.cell, st.key === 'ok' && s.ok, (st.key === 'pending' || st.key === 'queued') && s.wait, st.key === 'rejected' && s.bad]}>
+              {photo && <Image source={{ uri: photo }} resizeMode="cover" style={s.photo} accessibilityLabel={`찍은 ${docLabel(slot, docs.examples)} 사진`} />}
               <Text style={s.cellLabel} numberOfLines={2}>{docLabel(slot, docs.examples)}</Text>
               <Text style={[s.cellState, st.key === 'rejected' && { color: color.danger, fontWeight: '700' }]} numberOfLines={3}>{st.text}</Text>
             </Pressable>
@@ -102,6 +107,7 @@ const s = StyleSheet.create({
   head: { fontSize: 17, fontWeight: '700', color: color.text },
   sub: { fontSize: 15, color: color.sub },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  photo: { width: '100%', height: 110, borderRadius: 8 },
   cell: { width: '48%', minHeight: 80, padding: 8, borderRadius: 12, borderWidth: 2, borderColor: color.line, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', gap: 4 },
   ok: { borderColor: color.ok, borderStyle: 'solid', backgroundColor: '#ECFDF5' },
   wait: { borderColor: color.warn, borderStyle: 'solid', backgroundColor: color.warnBg },
