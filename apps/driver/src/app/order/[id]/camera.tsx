@@ -37,13 +37,16 @@ export default function OrderCamera() {
     return Object.fromEntries(parseSteps(slots ?? '', phase).map((s, i) => [`${s.phase}:${s.slot}`, ls[i] || '서류']));
   });
   const current = todo[0];
-  // 차 사진은 휴대폰 기본 카메라를 바로 연다. 취소하면 앱 카메라 화면(갤러리·앱 카메라)이 남는다.
+  // 차 사진은 휴대폰 기본 카메라, 서류는 (안드로이드면) 문서 스캐너를 바로 연다.
+  // 취소하면 앱 카메라 화면(찍기·스캔·갤러리)이 남는다.
   const opened = useRef('');
+  const canScan = current?.phase === 'docs' && Platform.OS === 'android';
   useEffect(() => {
     const key = current ? `${current.phase}:${current.slot}:${todo.length}` : '';
-    if (!current || current.phase === 'docs' || opened.current === key) return;
+    if (!current || (current.phase === 'docs' && !canScan) || opened.current === key) return;
     opened.current = key;
-    void phoneCamera().catch(e => console.warn('휴대폰 카메라 오류', e));
+    if (canScan) void scan().catch(e => console.warn('문서 스캐너 오류', e));
+    else void phoneCamera().catch(e => console.warn('휴대폰 카메라 오류', e));
   });
   if (!current) return null;
   const isExtra = current.phase === 'extra';
@@ -57,6 +60,17 @@ export default function OrderCamera() {
     const a = r.assets[0];
     // AI 경고에서 [다시 찍기]를 고르면 휴대폰 카메라를 다시 연다
     if (await shot(a.uri, { width: a.width, height: a.height }) === 'retake') await phoneCamera();
+  }
+  async function scan() {
+    const r = await scanDocument();
+    if (r === 'canceled') return;
+    if (r === 'unavailable') {
+      Alert.alert('스캐너를 쓸 수 없어요', '[찍기] 버튼으로 찍어 주세요.', [{ text: '확인' }]);
+      return;
+    }
+    await add({ uri: r.uri, width: r.width, height: r.height },
+      { kind: 'photo', orderId: id, phase: 'docs', slot: current!.slot, source: 'scanner' });
+    next(1);
   }
   // 앱 카메라든 휴대폰 카메라든 찍은 한 장을 올린다
   const shot = async (uri: string, size: { width: number; height: number }) => {
@@ -102,17 +116,7 @@ export default function OrderCamera() {
         }
         next(isExtra ? todo.length : picked.length);
       }}
-      onScan={current.phase === 'docs' && Platform.OS === 'android' ? async () => {
-        const r = await scanDocument();
-        if (r === 'canceled') return;
-        if (r === 'unavailable') {
-          Alert.alert('스캐너를 쓸 수 없어요', '[찍기] 버튼으로 찍어 주세요.', [{ text: '확인' }]);
-          return;
-        }
-        await add({ uri: r.uri, width: r.width, height: r.height },
-          { kind: 'photo', orderId: id, phase: 'docs', slot: current.slot, source: 'scanner' });
-        next(1);
-      } : undefined}
+      onScan={canScan ? scan : undefined}
       onPhoneCamera={current.phase === 'docs' ? undefined : phoneCamera}
       onShot={async (uri, size) => { await shot(uri, size); }} />
   );
