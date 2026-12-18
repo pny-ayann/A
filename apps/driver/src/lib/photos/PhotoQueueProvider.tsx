@@ -5,6 +5,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import { currentPosition } from '../location/current';
+import * as Sentry from '@sentry/react-native';
 import { compressPhoto } from './image';
 import { supabase } from '../supabase';
 import { applyResult, due, enqueue, pendingCount, resolveDrop, retryNow, stillQueued, type Lost, type Phase, type QueueItem } from './queue';
@@ -47,12 +48,13 @@ async function confirmDrop(orderId: string): Promise<'retry' | 'drop'> {
 }
 
 /** 찍은 사진을 앱 전용 폴더로 옮겨 캐시가 지워져도 남게 한다 (웹은 개발 확인용이라 그대로) */
-function keepFile(uri: string, id: string): string {
+async function keepFile(uri: string, id: string): Promise<string> {
   if (Platform.OS === 'web') return uri;
   const dir = new Directory(Paths.document, 'queue');
   if (!dir.exists) dir.create();
   const dest = new File(dir, `${id}.jpg`);
-  new File(uri).move(dest);
+  // move는 비동기라 꼭 기다린다 (안 기다리면 올리기가 먼저 돌아 '파일 없음' 빨간 칸이 생겼다)
+  await new File(uri).move(dest);
   return dest.uri;
 }
 
@@ -83,6 +85,12 @@ export function PhotoQueueProvider({ children }: { children: ReactNode }) {
         if (!stillQueued(ref.current, i.id)) continue;
         const first = await uploadOne(i);
         if (first === 'gone') {
+          // 또 생기면 원인을 알 수 있게 기록한다 (언제 찍었고 몇 번 시도했는지)
+          Sentry.captureMessage('사진 파일 없음', { level: 'warning', extra: {
+            phase: i.phase, slot: i.slot, source: i.source, attempts: i.attempts, takenAt: i.takenAt,
+            ageSec: Math.round((Date.now() - Date.parse(i.takenAt)) / 1000), localUri: i.localUri,
+            sameSlotQueued: ref.current.filter(x => x.orderId === i.orderId && x.phase === i.phase && x.slot === i.slot).length,
+          } });
           const slot = i.slot;
           if (slot) setLost(l => [...l.filter(x => !sameLost(x, i)), { orderId: i.orderId, phase: i.phase, slot }]);
           setDropNotice(slot
@@ -149,7 +157,7 @@ export function PhotoQueueProvider({ children }: { children: ReactNode }) {
     const small = await compressPhoto(shot.uri, shot.width, shot.height);
     const pos = await posP;
     // 파일을 옮긴 바로 뒤에 대기열에 저장해, 그 사이 앱이 꺼져 사진이 길을 잃지 않게 한다
-    const localUri = keepFile(small, id);
+    const localUri = await keepFile(small, id);
     const item: QueueItem = {
       id, kind: what.kind, orderId: what.orderId,
       phase: what.kind === 'photo' ? what.phase : null,
