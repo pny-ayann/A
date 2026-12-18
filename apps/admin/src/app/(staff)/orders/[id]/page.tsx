@@ -4,11 +4,13 @@ import { notFound } from 'next/navigation';
 import { AssignPanel } from '@/components/AssignPanel';
 import { DocReviewPanel, type ReviewDoc } from '@/components/DocReviewPanel';
 import { EventTimeline, type TimelineEvent } from '@/components/EventTimeline';
+import { KakaoReportPanel } from '@/components/KakaoReportPanel';
 import { OrderEditForm } from '@/components/OrderEditForm';
 import { PhotoGrid, type SignedPhoto, type SignedReceipt } from '@/components/PhotoGrid';
 import { StatusPanel } from '@/components/StatusPanel';
 import { rowToForm } from '@/lib/orders/actions';
 import { docSlotLabel } from '@/lib/orders/docs';
+import { shortArea } from '@/lib/orders/kakaoReport';
 import { STATUS_LABEL } from '@/lib/orders/labels';
 import { getStaffProfile, serverClient } from '@/lib/supabase/server';
 
@@ -68,6 +70,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       status: (d?.status as ReviewDoc['status']) ?? null, reason: d?.reason ?? null, takenAt: d?.taken_at ?? null, fromGallery: d?.source === 'gallery',
       fromScanner: d?.source === 'scanner' };
   });
+  // 운행보고: 출발 정면 사진이 있는지, 기사가 올린 등록증·인감(반려 안 된 것)
+  const hasFront = (photos.data ?? []).some(p => p.phase === 'pickup' && p.slot === 'front' && !p.rejected_reason);
+  const hasDoc = (slot: string) => (docs.data ?? []).some(d => d.slot === slot && d.status !== 'rejected');
   const capitalName = (capitals.data ?? []).find(c => c.id === order.capital_company_id)?.name ?? null;
   const signedReceipts: SignedReceipt[] = (receipts.data ?? []).map(r => ({ id: r.id, amount: r.amount, created_at: r.created_at, url: receiptUrls.get(r.path) ?? null }));
 
@@ -117,6 +122,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
       <PhotoGrid orderId={id} photos={signedPhotos} receipts={signedReceipts}
         rejectable={status === 'assigned' || status === 'arrived_pickup' ? 'pickup' : status === 'driving' ? 'dropoff' : null} />
+      {order.kind === 'docs' && <KakaoReportPanel orderId={id} vehicle={order.vehicle_number ?? ''} initialArea={shortArea(order.dropoff_address)}
+        hasRegistration={hasDoc('registration')} hasSeal={hasDoc('seal')} sealCount={order.seal_count}
+        hasFront={hasFront} missingPickup={missing.pickup.length} />}
       {order.kind === 'docs' && <DocReviewPanel orderId={id} capitalName={capitalName} sealCount={order.seal_count} docs={reviewDocs} />}
       <OrderEditForm key={order.id} orderId={id} initial={{ ...rowToForm(order, editWaypoints, attachedIds), sealCount: order.seal_count }} updatedAt={order.updated_at} companies={companies.data ?? []}
         capitals={capitals.data ?? []} missions={editMissions} />
