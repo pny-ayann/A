@@ -12,7 +12,7 @@ export type Stop = {
 };
 export type MyOrder = {
   id: string; order_no: string; kind: OrderKind; status: OrderStatus; reserved_at: string | null; assigned_at: string | null;
-  capital_company_id: string | null; seal_count: number | null;
+  company_id: string; capital_company_id: string | null; seal_count: number | null;
   driver_id: string | null; fare: number; payment_method: 'cash' | 'postpaid';
   vehicle_number: string | null; vehicle_model: string | null; vehicle_color: string | null; transmission: 'auto' | 'manual' | null;
   driver_memo: string | null;
@@ -67,7 +67,7 @@ export function useOrder(id: string, myId: string | undefined) {
         .or('rejected_reason.not.is.null,ai_warning.not.is.null'),
     ]);
     setMissing({ pickup: (mp.data ?? []) as string[], dropoff: (md.data ?? []) as string[] });
-    setDocs(r.kind === 'docs' ? await loadDocs(id, r.capital_company_id as string | null) : null);
+    setDocs(r.kind === 'docs' ? await loadDocs(id, r.capital_company_id as string | null, r.company_id as string) : null);
     const rows = (rj.data ?? []) as { phase: string; slot: string | null; rejected_reason: string | null; ai_warning: string | null; ai_cleared_at: string | null }[];
     // AI 경고(관제가 안 푼 것) 위에 관제 불인정 이유를 덮는다 (불인정이 먼저)
     const ai = aiReasons(rows);
@@ -122,19 +122,21 @@ export async function myActiveOrders(myId: string): Promise<ActiveRow[]> {
 }
 
 /** 서류탁송 서류 상태·올린 서류·예시를 한 번에 */
-async function loadDocs(orderId: string, capitalId: string | null): Promise<DocInfo | null> {
-  const [m, rows, ex, cap] = await Promise.all([
+async function loadDocs(orderId: string, capitalId: string | null, companyId: string): Promise<DocInfo | null> {
+  const [m, rows, ex, cap, cex] = await Promise.all([
     supabase.rpc('missing_documents', { p_order_id: orderId }),
     supabase.from('order_documents').select('slot, status, reason').eq('order_id', orderId),
     capitalId ? supabase.from('capital_examples').select('id, seq, title, path, is_cover').eq('company_id', capitalId).order('seq') : Promise.resolve({ data: [] }),
     capitalId ? supabase.from('capital_companies').select('name').eq('id', capitalId).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from('company_examples').select('id, seq, title, path').eq('company_id', companyId).order('seq'),
   ]);
   if (m.error || !m.data) return null;
   const d = m.data as { missing: string[]; rejected: { slot: string; reason: string }[]; pending: string[]; seal_count: boolean };
   return {
     state: { missing: d.missing, rejected: d.rejected, pending: d.pending, sealCount: d.seal_count },
     rows: (rows.data ?? []) as DocInfo['rows'],
-    examples: (ex.data ?? []) as Example[],
+    // 업체 서류 예시는 캐피탈 예시 다음 칸 (서버 required_doc_slots 순서와 같게)
+    examples: [...(ex.data ?? []) as Example[], ...((cex.data ?? []) as Omit<Example, 'is_cover'>[]).map(e => ({ ...e, is_cover: false }))],
     capitalName: (cap.data as { name: string } | null)?.name ?? null,
   };
 }
