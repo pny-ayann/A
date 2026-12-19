@@ -37,7 +37,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     supabase.rpc('missing_photos', { p_order_id: id, p_phase: 'dropoff' }),
     supabase.from('capital_companies').select('id, name').order('sort').order('name'),
     supabase.from('order_documents').select('id, slot, path, status, reason, taken_at, source').eq('order_id', id),
-    supabase.from('capital_examples').select('id, title').eq('company_id', order.capital_company_id ?? '00000000-0000-0000-0000-000000000000'),
+    // 칸 이름: 캐피탈 예시 + 업체 서류 예시
+    Promise.all([
+      supabase.from('capital_examples').select('id, title').eq('company_id', order.capital_company_id ?? '00000000-0000-0000-0000-000000000000'),
+      supabase.from('company_examples').select('id, title').eq('company_id', order.company_id),
+    ]).then(([a, b]) => ({ data: [...(a.data ?? []), ...(b.data ?? [])] })),
     supabase.rpc('required_doc_slots', { p_order_id: id }),
   ]);
 

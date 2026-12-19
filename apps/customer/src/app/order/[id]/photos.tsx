@@ -39,7 +39,7 @@ export default function Photos() {
         supabase.from('order_photos').select('id, phase, slot, path, taken_at').eq('order_id', id),
         supabase.from('fuel_receipts').select('id, amount, path, created_at').eq('order_id', id).order('created_at'),
         supabase.from('order_documents').select('id, slot, path, status, reason, taken_at').eq('order_id', id).order('taken_at'),
-        supabase.from('orders').select('capital_company_id').eq('id', id).maybeSingle(),
+        supabase.from('orders').select('capital_company_id, company_id').eq('id', id).maybeSingle(),
       ]);
       const photos = (p.data ?? []) as PhotoRow[];
       setRows(photos);
@@ -56,15 +56,17 @@ export default function Photos() {
       } else {
         setReceipts([]);
       }
-      // 서류탁송 서류 사진 (칸 이름은 캐피탈 예시 제목)
+      // 서류탁송 서류 사진 (칸 이름은 캐피탈 예시·업체 서류 예시 제목)
       const docRows = (d.data ?? []) as DocRow[];
       const capId = (o.data as { capital_company_id: string | null } | null)?.capital_company_id ?? null;
+      const coId = (o.data as { company_id: string } | null)?.company_id ?? null;
       if (docRows.length) {
-        const [s, ex] = await Promise.all([
+        const [s, ex, cex] = await Promise.all([
           supabase.storage.from('order-photos').createSignedUrls(docRows.map(x => x.path), 3600),
           capId ? supabase.from('capital_examples').select('id, title').eq('company_id', capId) : Promise.resolve({ data: [] }),
+          coId ? supabase.from('company_examples').select('id, title').eq('company_id', coId) : Promise.resolve({ data: [] }),
         ]);
-        const examples = (ex.data ?? []) as { id: string; title: string }[];
+        const examples = [...(ex.data ?? []), ...(cex.data ?? [])] as { id: string; title: string }[];
         setDocs(docRows.map((x, i) => ({ ...x, url: s.data?.[i]?.signedUrl ?? null, label: docLabel(x.slot, examples) })));
       } else {
         setDocs([]);

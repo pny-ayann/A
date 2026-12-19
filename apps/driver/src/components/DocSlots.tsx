@@ -1,8 +1,9 @@
 import { errorMessage } from '@takson/shared';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { DocInfo } from '@/lib/orders/useOrder';
+import { shareForms } from '@/lib/orders/shareForms';
 import { usePhotoQueue } from '@/lib/photos/PhotoQueueProvider';
 import { lostReasons } from '@/lib/photos/queue';
 import { photoTodo, stepsParam, type Step } from '@/lib/photos/steps';
@@ -22,8 +23,8 @@ export function docLabel(slot: string, examples: { id: string; title: string }[]
  * 서류탁송 서류 사진 카드: 칸마다 찍기 / 관제 확인 중 / ✓ 인정 / ✗ 불인정(이유), 인감 수량, 작성 예시 보기.
  * 칸 목록은 서버(required_doc_slots)와 같게: 등록증, 인감, 표지가 아닌 캐피탈 예시 순서.
  */
-export function DocSlots({ orderId, docs, sealCount, capitalId, reload, pickupMissing = [], pickupRejected = {} }: {
-  orderId: string; docs: DocInfo; sealCount: number | null; capitalId: string | null; reload: () => Promise<void>;
+export function DocSlots({ orderId, companyId, docs, sealCount, capitalId, reload, pickupMissing = [], pickupRejected = {} }: {
+  orderId: string; companyId: string; docs: DocInfo; sealCount: number | null; capitalId: string | null; reload: () => Promise<void>;
   /** 출발 사진 빈 칸·불인정 칸: 서류를 다 찍고 이어서 찍는다 */
   pickupMissing?: string[]; pickupRejected?: Record<string, string>;
 }) {
@@ -33,6 +34,7 @@ export function DocSlots({ orderId, docs, sealCount, capitalId, reload, pickupMi
   const [count, setCount] = useState(sealCount ? String(sealCount) : '');
   const [msg, setMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const slots = ['registration', 'seal', ...docs.examples.filter(e => !e.is_cover).map(e => e.id)];
   const queued = (s: string) => items.some(i => i.orderId === orderId && i.phase === 'docs' && i.slot === s);
   const state = (s: string) => {
@@ -53,6 +55,17 @@ export function DocSlots({ orderId, docs, sealCount, capitalId, reload, pickupMi
   const pickupBad = { ...lostReasons(lost, orderId, 'pickup', pickupMissing), ...pickupRejected };
   const pickupTodo = photoTodo(SLOTS, pickupMissing,
     s => items.some(i => i.orderId === orderId && i.phase === 'pickup' && i.slot === s), pickupBad);
+
+  async function sendForms(capital: string) {
+    setSharing(true);
+    try {
+      if (await shareForms(capital, companyId) === 'none') Alert.alert('빈 양식 없음', '이 회사는 아직 양식이 없어요. 관제에 물어봐 주세요.');
+    } catch (e) {
+      Alert.alert('양식 보내기 실패', errorMessage(e instanceof Error ? e.message : String(e)));
+    } finally {
+      setSharing(false);
+    }
+  }
 
   async function saveCount() {
     const n = Number(count);
@@ -98,7 +111,8 @@ export function DocSlots({ orderId, docs, sealCount, capitalId, reload, pickupMi
         </View>
       </View>
       {msg && <Notice tone="danger">{msg}</Notice>}
-      {capitalId && <BigButton label="작성방법 예시 보기" tone="plain" onPress={() => router.push(`/examples/${capitalId}` as Href)} />}
+      {capitalId && <BigButton label="작성방법 예시 보기" tone="plain" onPress={() => router.push(`/examples/${capitalId}?co=${companyId}` as Href)} />}
+      {capitalId && <BigButton label="빈 양식 보내기 (팩스·메일·문자)" tone="plain" busy={sharing} onPress={() => void sendForms(capitalId)} />}
     </View>
   );
 }

@@ -4,21 +4,24 @@ import type { Example } from '@/lib/orders/useOrder';
 import { supabase } from '@/lib/supabase';
 import { Body, color } from '@/ui/kit';
 
-/** 캐피탈 회사 하나의 작성 예시 사진들(순서대로). 누르면 크게 */
-export function ExampleList({ companyId }: { companyId: string }) {
+/** 캐피탈 회사 작성 예시 사진들(순서대로), 그다음 탁송업체(co) 서류 예시. 누르면 크게 */
+export function ExampleList({ companyId, co }: { companyId: string; co?: string }) {
   const [rows, setRows] = useState<(Example & { url: string | null })[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
     void (async () => {
-      const { data } = await supabase.from('capital_examples').select('id, seq, title, path, is_cover').eq('company_id', companyId).order('seq');
-      const ex = (data ?? []) as Example[];
+      const [cap, com] = await Promise.all([
+        supabase.from('capital_examples').select('id, seq, title, path, is_cover').eq('company_id', companyId).order('seq'),
+        co ? supabase.from('company_examples').select('id, seq, title, path').eq('company_id', co).order('seq') : Promise.resolve({ data: [] }),
+      ]);
+      const ex = [...(cap.data ?? []) as Example[], ...((com.data ?? []) as Omit<Example, 'is_cover'>[]).map(e => ({ ...e, is_cover: false }))];
       const s = ex.length ? await supabase.storage.from('capital-examples').createSignedUrls(ex.map(e => e.path), 3600) : { data: [] };
       if (alive) setRows(ex.map((e, i) => ({ ...e, url: s.data?.[i]?.signedUrl ?? null })));
     })();
     return () => { alive = false; };
-  }, [companyId]);
+  }, [companyId, co]);
 
   if (rows === null) return <Body sub>불러오는 중…</Body>;
   if (rows.length === 0) return <Body sub>이 회사는 아직 예시가 없어요. 관제에 물어봐 주세요.</Body>;

@@ -2,6 +2,7 @@ import { AccountFields, ActionForm, inputCls } from '@/components/ActionForm';
 import { issueAccount, saveCompany } from '@/lib/accounts/actions';
 import { canSettle } from '@/lib/auth/gate';
 import { getStaffProfile, serverClient } from '@/lib/supabase/server';
+import { FormManager } from '../capital/FormManager';
 
 type Company = { id: string; name: string; phone: string | null; default_payment: string; fuel_billing: string; fuel_payer_cash: string; fuel_payer_postpaid: string };
 
@@ -36,7 +37,8 @@ const FUEL_LABEL: Record<string, string> = { customer: '주유비 고객 청구'
 
 /** 관리자는 고치고 발급한다. 일반 관제는 보기만 한다 (설계 8.5) */
 export default async function CompaniesPage() {
-  const isAdmin = canSettle((await getStaffProfile())?.staff_level); // 관리자·정산은 고치기까지
+  const level = (await getStaffProfile())?.staff_level;
+  const isAdmin = canSettle(level); // 관리자·정산은 고치기까지
   const supabase = await serverClient();
   const [companies, staff] = await Promise.all([
     supabase.from('companies').select('id, name, phone, default_payment, fuel_billing, fuel_payer_cash, fuel_payer_postpaid').order('name'),
@@ -67,6 +69,7 @@ export default async function CompaniesPage() {
                     <AccountFields />
                   </ActionForm>}
                 </div>
+                {level === 'admin' && <div className="mt-3"><FormManager table="company_forms" companyId={c.id} label="업체 빈 양식 (캐피탈 서류 다음에 보내요)" /><FormManager table="company_examples" companyId={c.id} label="업체 서류 예시 (서류탁송에서 기사님이 찍어 올리는 칸이 돼요)" /></div>}
               </div>
             );
           })}

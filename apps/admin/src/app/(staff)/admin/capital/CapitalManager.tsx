@@ -1,7 +1,9 @@
 'use client';
 import { errorMessage } from '@takson/shared';
 import { useCallback, useEffect, useState } from 'react';
+import { renumber } from '@/lib/orders/formOrder';
 import { browserClient } from '@/lib/supabase/browser';
+import { FormManager } from './FormManager';
 
 type Company = { id: string; name: string; active: boolean; sort: number };
 type Example = { id: string; company_id: string; seq: number; title: string; path: string; is_cover: boolean };
@@ -36,6 +38,13 @@ export function CapitalManager() {
     }
   }, [supabase]);
 
+  // 지우기·순서 바꾸기·올리기 뒤에는 양식1, 양식2… 로 번호와 이름을 다시 맞춘다
+  const renumberAndLoad = async (companyId: string) => {
+    const r = await renumber(supabase, 'capital_examples', companyId);
+    if (r.error) setMsg(errorMessage(r.error.message));
+    await loadExamples(companyId);
+  };
+
   useEffect(() => { void loadCompanies(); }, [loadCompanies]);
   useEffect(() => { if (open) void loadExamples(open); else setExamples([]); }, [open, loadExamples]);
 
@@ -61,7 +70,7 @@ export function CapitalManager() {
       const r = await supabase.from('capital_examples').delete().eq('id', e.id);
       if (!r.error) await supabase.storage.from(BUCKET).remove([e.path]);
       return r;
-    }, () => loadExamples(e.company_id));
+    }, () => renumberAndLoad(e.company_id));
   };
   // 위·아래: 이웃과 순서 번호를 맞바꾼다
   const move = (i: number, d: -1 | 1) => {
@@ -70,7 +79,7 @@ export function CapitalManager() {
     void run(async () => {
       const r = await supabase.from('capital_examples').update({ seq: b.seq }).eq('id', a.id);
       return r.error ? r : supabase.from('capital_examples').update({ seq: a.seq }).eq('id', b.id);
-    }, () => loadExamples(a.company_id));
+    }, () => renumberAndLoad(a.company_id));
   };
   async function upload(companyId: string, files: FileList | null) {
     if (!files?.length) return;
@@ -83,7 +92,7 @@ export function CapitalManager() {
       const r = await supabase.from('capital_examples').insert({ company_id: companyId, seq: ++seq, title, path });
       if (r.error) { setMsg(errorMessage(r.error.message)); break; }
     }
-    await loadExamples(companyId);
+    await renumberAndLoad(companyId);
   }
 
   return (
@@ -121,8 +130,7 @@ export function CapitalManager() {
                         // eslint-disable-next-line @next/next/no-img-element -- 서명 URL
                         ? <a href={urls[e.path]} target="_blank" rel="noreferrer"><img src={urls[e.path]} alt={e.title} className="h-40 w-full object-contain bg-slate-50" /></a>
                         : <div className="h-40 bg-slate-100" />}
-                      <input aria-label="예시 이름" defaultValue={e.title} className={`${input} w-full text-xs`}
-                        onBlur={ev => { const t = ev.target.value.trim(); if (t && t !== e.title) void patchExample(e, { title: t }); }} />
+                      <p className="text-xs font-medium">{e.title}</p>
                       <div className="flex items-center gap-1 text-xs">
                         <label className="flex items-center gap-1">
                           <input type="checkbox" checked={e.is_cover} onChange={ev => void patchExample(e, { is_cover: ev.target.checked })} />표지
@@ -134,6 +142,7 @@ export function CapitalManager() {
                     </figure>
                   ))}
                 </div>
+                <FormManager table="capital_forms" companyId={c.id} label="빈 양식 (캐피탈 서류, 먼저 보내요)" />
               </div>
             )}
           </li>
