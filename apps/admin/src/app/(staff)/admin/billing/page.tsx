@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { inputCls } from '@/components/ActionForm';
+import { inputCls } from '@/components/inputCls';
 import { parseMonth } from '@/lib/billing/month';
 import { won } from '@/lib/wallet/format';
 import { canSettle } from '@/lib/auth/gate';
