@@ -91,7 +91,7 @@ describe('출금', () => {
     await as(w.db, w.admin, tx => tx.query(`select process_withdrawal($1, 'paid', '국민 이체')`, [id]));
     const r = (await w.db.query('select status, memo, processed_by from withdrawal_requests where id = $1', [id])).rows[0];
     expect(r).toEqual({ status: 'paid', memo: '국민 이체', processed_by: w.admin });
-    expect(await pushes()).toEqual([expect.objectContaining({ to: 'T_d', title: '출금 완료', body: '4,000원', data: { screen: 'wallet' } })]);
+    expect(await pushes()).toEqual([expect.objectContaining({ to: 'T_d', title: '출금 완료', body: '4,000원 출금했어요', data: { screen: 'wallet' } })]);
   });
 
   test('거절하면 사유가 필요하고 금액이 되돌아온다', async () => {

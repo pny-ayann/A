@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ActionForm, inputCls } from '@/components/ActionForm';
+import { ActionForm } from '@/components/ActionForm';
+import { inputCls } from '@/components/inputCls';
 import { startSettlement } from '@/lib/wallet/actions';
 import { kst, won } from '@/lib/wallet/format';
 import { canSettle } from '@/lib/auth/gate';

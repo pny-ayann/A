@@ -8,7 +8,7 @@ export type Entry = {
   id: string; amount: number; kind: string; label: string;
   effective_at: string; withdrawable_at: string | null; ref_id: string | null; created_at: string;
 };
-export type Request = { id: string; amount: number; status: 'requested' | 'paid' | 'rejected'; reason: string | null; created_at: string };
+export type Request = { id: string; amount: number; status: 'requested' | 'sending' | 'paid' | 'rejected'; reason: string | null; created_at: string };
 export type Account = { bank: string; number: string; holder: string };
 
 /** 내 충전금: 잔액 세 가지, 장부(최근 100줄), 출금 신청, 받을 계좌. 화면에 올 때와 장부에 줄이 생길 때 다시 읽는다 */

@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { AccountFields, ActionForm, inputCls } from '@/components/ActionForm';
+import { AccountFields, ActionForm } from '@/components/ActionForm';
+import { inputCls } from '@/components/inputCls';
 import { issueAccount, setCommission, setDriverStatus } from '@/lib/accounts/actions';
 import { canSettle } from '@/lib/auth/gate';
 import { getStaffProfile, serverClient } from '@/lib/supabase/server';

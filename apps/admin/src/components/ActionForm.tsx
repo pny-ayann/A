@@ -2,6 +2,7 @@
 import { useActionState, type ReactNode } from 'react';
 import type { ActionResult } from '@/lib/admin/guard';
 import { Notice } from './Notice';
+import { inputCls } from './inputCls';
 
 type Props = {
   action: (prev: ActionResult, form: FormData) => Promise<ActionResult>;
@@ -26,7 +27,6 @@ export function ActionForm({ action, children, submit, className = 'flex flex-wr
   );
 }
 
-export const inputCls = 'rounded border px-2 py-1 text-sm';
 
 /** 계정 발급 공통 입력칸 (아이디·비밀번호·이름·전화) */
 export function AccountFields() {

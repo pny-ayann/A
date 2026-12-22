@@ -16,6 +16,7 @@ const adminMenu: { href: string; label: string; settle?: boolean }[] = [
   { href: '/admin/drivers', label: '기사 관리', settle: true },
   { href: '/admin/wallets', label: '충전금', settle: true },
   { href: '/admin/withdrawals', label: '출금 신청', settle: true },
+  { href: '/admin/vbank', label: '가상계좌', settle: true },
   { href: '/admin/billing', label: '업체 정산', settle: true },
   { href: '/admin/staff', label: '직원 계정' },
   { href: '/admin/fares', label: '요금표·미션' },

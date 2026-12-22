@@ -5,7 +5,7 @@ import { kstShort, won } from '@/lib/time';
 import { useWallet } from '@/lib/wallet/useWallet';
 import { BigButton, Body, Card, color, Notice, Screen, Title } from '@/ui/kit';
 
-const REQ_LABEL = { requested: '신청됨', paid: '지급 완료', rejected: '거절' } as const;
+const REQ_LABEL = { requested: '신청됨', sending: '보내는 중', paid: '지급 완료', rejected: '거절' } as const;
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (

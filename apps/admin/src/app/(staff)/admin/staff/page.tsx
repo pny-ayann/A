@@ -1,4 +1,5 @@
-import { AccountFields, ActionForm, inputCls } from '@/components/ActionForm';
+import { AccountFields, ActionForm } from '@/components/ActionForm';
+import { inputCls } from '@/components/inputCls';
 import { issueAccount, setStaffLevel } from '@/lib/accounts/actions';
 import { getStaffProfile, serverClient } from '@/lib/supabase/server';
 
