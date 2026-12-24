@@ -8,7 +8,7 @@ export type Stop = {
   contact_name: string | null; contact_phone: string | null;
 };
 export type Order = {
-  id: string; order_no: string; company_id: string; kind: OrderKind; status: OrderStatus; reserved_at: string | null;
+  id: string; order_no: string; company_id: string; kind: OrderKind; docs_daeri: boolean; status: OrderStatus; reserved_at: string | null;
   capital_company_id: string | null; seal_count: number | null; capital_name: string | null;
   driver_id: string | null; assigned_at: string | null; fare: number; payment_method: 'cash' | 'postpaid'; distance_km: number | null;
   vehicle_number: string | null; vehicle_model: string | null; vehicle_color: string | null; transmission: 'auto' | 'manual' | null;

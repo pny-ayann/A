@@ -1,6 +1,7 @@
 'use client';
-import { calcFare, KIND_LABEL, type FareBand, type PaymentMethod } from '@takson/shared';
+import { calcFare, type FareBand, type PaymentMethod } from '@takson/shared';
 import { useEffect, useState, useTransition } from 'react';
+import { KindPicker } from '@/components/KindPicker';
 import { AddressPicker } from '@/components/AddressPicker';
 import { emptyPlace, validateOrderForm, type OrderForm, type Place } from '@/lib/orders/form';
 import { createOrder, loadTopAddresses } from './actions';
@@ -105,14 +106,7 @@ export function OrderNewForm({ companies, bands, missions, capitals }: {
           <option value="">업체를 고르세요</option>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <div className="flex gap-1 text-sm">
-          {(['takson', 'docs', 'daeri'] as const).map(k => (
-            <button key={k} type="button" onClick={() => patch({ kind: k })}
-              className={`rounded border px-3 py-1 ${f.kind === k ? 'bg-ink text-white' : 'hover:bg-slate-50'}`}>
-              {KIND_LABEL[k]}
-            </button>
-          ))}
-        </div>
+        <KindPicker value={f} onChange={patch} />
         {f.kind === 'docs' && (
           <select aria-label="캐피탈 회사" value={f.capitalCompanyId ?? ''}
             onChange={e => patch({ capitalCompanyId: e.target.value || null })} className={`${input} w-48`}>

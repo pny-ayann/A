@@ -1,4 +1,4 @@
-import { KIND_LABEL, type OrderKind } from '@takson/shared';
+import type { OrderKind } from '@takson/shared';
 import { kstShort, won } from '../time';
 
 /** RPC list_open_orders 한 줄 (연락처·전체 주소는 서버가 안 줌) */
@@ -6,6 +6,8 @@ export type OpenOrder = {
   id: string;
   order_no: string;
   kind: OrderKind;
+  /** 서류 오더인데 대리 */
+  docs_daeri: boolean;
   reserved_at: string | null;
   pickup_area: string | null;
   dropoff_area: string | null;
@@ -40,12 +42,12 @@ export const sortByFare = (rows: OpenOrder[]) => [...rows].sort((a, b) => b.fare
 export function cardView(o: OpenOrder) {
   return {
     title: `${o.pickup_area || '출발지'} → ${o.dropoff_area || '도착지'}`,
-    badge: o.reserved_at ? `[예약] ${kstShort(o.reserved_at)}` : null,
+    badge: o.reserved_at ? `예약 시간 ${kstShort(o.reserved_at)}` : null,
     distance: o.distance_km === null ? '거리 모름' : `${o.distance_km.toFixed(1)}km`,
     fare: won(o.fare),
     pay: o.payment_method === 'cash' ? '현금' as const : '후불' as const,
-    kindLabel: KIND_LABEL[o.kind],
-    pickup: `${o.kind === 'docs' ? '★팩스★ ' : ''}${o.pickup_area || '출발지'}`,
+    /** 탁송인지 대리인지 (서류 오더도) */
+    drive: o.kind === 'daeri' || (o.kind === 'docs' && o.docs_daeri) ? 'daeri' as const : 'takson' as const,
     docs: o.kind === 'docs' ? o.capital_name : null,
   };
 }

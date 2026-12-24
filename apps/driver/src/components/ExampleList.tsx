@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Modal, Pressable, ScrollView, View } from 'react-native';
 import type { Example } from '@/lib/orders/useOrder';
 import { supabase } from '@/lib/supabase';
 import { Body, color } from '@/ui/kit';
+import { Text } from '@/ui/text';
 
 /** 캐피탈 회사 작성 예시 사진들(순서대로), 그다음 탁송업체(co) 서류 예시. 누르면 크게 */
 export function ExampleList({ companyId, co }: { companyId: string; co?: string }) {

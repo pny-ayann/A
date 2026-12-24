@@ -1,7 +1,7 @@
 import { errorMessage } from '@takson/shared';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 import type { DocInfo } from '@/lib/orders/useOrder';
 import { shareForms } from '@/lib/orders/shareForms';
 import { usePhotoQueue } from '@/lib/photos/PhotoQueueProvider';
@@ -11,6 +11,7 @@ import { useUploadedPhotos } from '@/lib/photos/useUploadedPhotos';
 import { SLOTS } from './PhotoSlots';
 import { supabase } from '@/lib/supabase';
 import { BigButton, color, Notice } from '@/ui/kit';
+import { Text, TextInput } from '@/ui/text';
 
 /** 칸 이름 (slot: 'registration' | 'seal' | 캐피탈 예시 id) */
 export function docLabel(slot: string, examples: { id: string; title: string }[]): string {
@@ -118,17 +119,17 @@ export function DocSlots({ orderId, companyId, docs, sealCount, capitalId, reloa
 }
 
 const s = StyleSheet.create({
-  head: { fontSize: 17, fontWeight: '700', color: color.text },
-  sub: { fontSize: 15, color: color.sub },
+  head: { fontSize: 22, fontWeight: '900', color: color.text },
+  sub: { fontSize: 17, color: color.sub },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   photo: { width: '100%', height: 110, borderRadius: 8 },
-  cell: { width: '48%', minHeight: 80, padding: 8, borderRadius: 12, borderWidth: 2, borderColor: color.line, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', gap: 4 },
-  ok: { borderColor: color.ok, borderStyle: 'solid', backgroundColor: '#ECFDF5' },
+  cell: { width: '48%', minHeight: 80, padding: 8, borderRadius: 10, borderWidth: 2, borderColor: color.line, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', gap: 4 },
+  ok: { borderColor: color.ok, borderStyle: 'solid', backgroundColor: color.okBg },
   wait: { borderColor: color.warn, borderStyle: 'solid', backgroundColor: color.warnBg },
-  bad: { borderColor: color.danger, borderStyle: 'solid', backgroundColor: '#FEF2F2' },
-  cellLabel: { fontSize: 16, fontWeight: '700', color: color.text, textAlign: 'center' },
-  cellState: { fontSize: 14, color: color.sub, textAlign: 'center' },
+  bad: { borderColor: color.danger, borderStyle: 'solid', backgroundColor: color.dangerBg },
+  cellLabel: { fontSize: 18, fontWeight: '700', color: color.text, textAlign: 'center' },
+  cellState: { fontSize: 16, color: color.sub, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { fontSize: 17, fontWeight: '700', color: color.text },
-  input: { width: 64, minHeight: 48, borderWidth: 1, borderColor: color.line, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 10, fontSize: 18, textAlign: 'center', color: color.text },
+  label: { fontSize: 18, fontWeight: '700', color: color.text },
+  input: { width: 64, minHeight: 62, borderWidth: 2, borderColor: color.text, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 10, fontSize: 22, fontWeight: '900', textAlign: 'center', color: color.text },
 });

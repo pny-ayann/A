@@ -21,7 +21,7 @@ const AMEND_LABEL: Record<string, string> = {
 };
 
 const FIELD_LABEL: Record<string, string> = {
-  kind: '종류', dispatch_mode: '배차 방식', reserved_at: '예약 시간',
+  kind: '종류', docs_daeri: '서류 탁송/대리', dispatch_mode: '배차 방식', reserved_at: '예약 시간',
   pickup_address: '출발지 주소', pickup_detail: '출발지 상세', pickup_area: '출발지 지역',
   pickup_lat: '출발지 좌표', pickup_lng: '출발지 좌표',
   pickup_contact_name: '출발지 담당자', pickup_contact_phone: '출발지 연락처',
@@ -103,7 +103,7 @@ function rowPlace(r: Row, p: 'pickup' | 'dropoff'): Place {
 /** 저장된 오더 행(+경유지·미션)을 수정 폼으로 */
 export function rowToForm(r: Row, waypoints: Place[] = [], missionIds: string[] = []): OrderForm {
   return {
-    companyId: str(r.company_id), kind: r.kind as OrderKind,
+    companyId: str(r.company_id), kind: r.kind as OrderKind, docsDaeri: r.docs_daeri === true,
     pickup: rowPlace(r, 'pickup'), dropoff: rowPlace(r, 'dropoff'), waypoints,
     vehicleNumber: str(r.vehicle_number), vehicleModel: str(r.vehicle_model), vehicleColor: str(r.vehicle_color),
     transmission: (r.transmission as Transmission | null) ?? '', driverMemo: str(r.driver_memo), missionIds,

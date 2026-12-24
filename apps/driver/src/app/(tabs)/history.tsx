@@ -1,17 +1,18 @@
-import { KIND_LABEL, type OrderKind } from '@takson/shared';
-import { useFocusEffect } from 'expo-router';
+import { kindLabel, type OrderKind } from '@takson/shared';
+import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Platform, RefreshControl, Text, View } from 'react-native';
+import { Alert, FlatList, Platform, Pressable, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { latestPerOrder, summarize } from '@/lib/history/summary';
 import { usePhotoQueue } from '@/lib/photos/PhotoQueueProvider';
 import { supabase } from '@/lib/supabase';
 import { kstShort, won } from '@/lib/time';
-import { BigButton, Body, Card, color } from '@/ui/kit';
+import { BigButton, Body, Card, color, Title } from '@/ui/kit';
+import { Text } from '@/ui/text';
 
-type Done = { orderId: string; completedAt: string; fare: number; from: string; to: string; kind: string };
-type Row = { order_id: string; created_at: string; orders: { fare: number; kind: string; pickup_address: string; dropoff_address: string } };
+type Done = { orderId: string; completedAt: string; fare: number; from: string; to: string; kind: OrderKind; docsDaeri: boolean };
+type Row = { order_id: string; created_at: string; orders: { fare: number; kind: OrderKind; docs_daeri: boolean; pickup_address: string; dropoff_address: string } };
 
 /** 운행 내역: 오늘·이번 달(한국 시간) 건수와 요금 합계, 최근 완료 30건 */
 export default function History() {
@@ -35,13 +36,13 @@ export default function History() {
     // 이번 달 합계에 필요한 만큼(최대 32일) + 최근 30건
     const since = new Date(Date.now() - 32 * 24 * 3600 * 1000).toISOString();
     const { data } = await supabase.from('order_events')
-      .select('order_id, created_at, orders!inner(fare, kind, pickup_address, dropoff_address, driver_id)')
+      .select('order_id, created_at, orders!inner(fare, kind, docs_daeri, pickup_address, dropoff_address, driver_id)')
       .eq('type', 'status').eq('to_status', 'completed').eq('orders.driver_id', profile.id)
       .gte('created_at', since).order('created_at', { ascending: false }).limit(500);
     setLoading(false);
     if (!data) return;
     setRows(latestPerOrder((data as unknown as Row[]).map(r => ({
-      orderId: r.order_id, completedAt: r.created_at, fare: r.orders.fare, kind: r.orders.kind,
+      orderId: r.order_id, completedAt: r.created_at, fare: r.orders.fare, kind: r.orders.kind, docsDaeri: r.orders.docs_daeri,
       from: r.orders.pickup_address, to: r.orders.dropoff_address,
     }))));
   }, [profile]);
@@ -50,12 +51,19 @@ export default function History() {
 
   const sum = summarize(rows, new Date());
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }} edges={['left', 'right']}>
-      <FlatList data={rows.slice(0, 30)} keyExtractor={r => r.orderId}
+    <SafeAreaView style={{ flex: 1, backgroundColor: color.text }} edges={['top', 'left', 'right']}>
+      <FlatList style={{ backgroundColor: color.bg }} data={rows.slice(0, 30)} keyExtractor={r => r.orderId}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} />}
         contentContainerStyle={{ padding: 16, gap: 10 }}
         ListHeaderComponent={
           <View style={{ gap: 10, marginBottom: 4 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <Title>운행 내역</Title>
+              <Pressable accessibilityRole="button" onPress={() => router.push('/text-size' as Href)}
+                style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 10, borderWidth: 2, borderColor: color.text, backgroundColor: color.card, justifyContent: 'center' }}>
+                <Text style={{ fontSize: 18, fontWeight: '700', color: color.text }}>글씨 크기</Text>
+              </Pressable>
+            </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Total title="오늘" count={sum.today.count} amount={sum.today.sum} />
               <Total title="이번 달" count={sum.month.count} amount={sum.month.sum} />
@@ -68,8 +76,8 @@ export default function History() {
         renderItem={({ item }) => (
           <Card>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 16, color: color.sub }}>{kstShort(item.completedAt)} · {KIND_LABEL[item.kind as OrderKind] ?? '탁송'}</Text>
-              <Text style={{ fontSize: 18, fontWeight: '800', color: color.text }}>{won(item.fare)}</Text>
+              <Text style={{ fontSize: 16, color: color.sub }}>{kstShort(item.completedAt)} · {kindLabel(item.kind, item.docsDaeri)}</Text>
+              <Text style={{ fontSize: 22, fontWeight: '900', color: color.text }}>{won(item.fare)}</Text>
             </View>
             <Body>{item.from} → {item.to}</Body>
           </Card>
@@ -86,10 +94,10 @@ export default function History() {
 
 function Total({ title, count, amount }: { title: string; count: number; amount: number }) {
   return (
-    <View style={{ flex: 1, backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: color.line, padding: 14, gap: 4 }}>
-      <Text style={{ fontSize: 16, color: color.sub }}>{title}</Text>
-      <Text style={{ fontSize: 22, fontWeight: '800', color: color.text }}>{count}건</Text>
-      <Text style={{ fontSize: 18, fontWeight: '700', color: color.primary }}>{won(amount)}</Text>
+    <View style={{ flex: 1, backgroundColor: '#fff', borderRadius: 10, borderWidth: 1, borderColor: color.line, padding: 14, gap: 4 }}>
+      <Text style={{ fontSize: 18, fontWeight: '700', color: color.sub }}>{title}</Text>
+      <Text style={{ fontSize: 32, fontWeight: '900', color: color.text }}>{count}건</Text>
+      <Text style={{ fontSize: 20, fontWeight: '900', color: color.text }}>{won(amount)}</Text>
     </View>
   );
 }

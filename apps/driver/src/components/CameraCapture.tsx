@@ -1,9 +1,10 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
-import { GestureResponderEvent, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureResponderEvent, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BigButton, Body, color } from '@/ui/kit';
 import { pinchZoom, ZOOM_STEPS } from '@/lib/photos/zoom';
+import { Text } from '@/ui/text';
 
 /**
  * 앱 안 카메라로 찍는 전체 화면 촬영기. onGallery를 주면 갤러리에서 고르는 버튼도 보인다 (갤러리 사진은 관제에 표시됨).

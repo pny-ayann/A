@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 import { saveOrder, type Result } from '@/app/(staff)/orders/[id]/actions';
 import { AddressPicker } from '@/components/AddressPicker';
+import { KindPicker } from '@/components/KindPicker';
 import type { EditForm } from '@/lib/orders/actions';
 import { emptyPlace, type Place } from '@/lib/orders/form';
 
@@ -73,11 +74,7 @@ export function OrderEditForm({ orderId, initial, updatedAt, companies, capitals
         <select aria-label="업체" value={f.companyId} onChange={e => patch({ companyId: e.target.value })} className={input}>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        <select aria-label="종류" value={f.kind} onChange={e => patch({ kind: e.target.value as EditForm['kind'] })} className={input}>
-          <option value="takson">탁송</option>
-          <option value="docs">서류탁송</option>
-          <option value="daeri">대리</option>
-        </select>
+        <KindPicker value={f} onChange={patch} />
         {f.kind === 'docs' && (
           <select aria-label="캐피탈 회사" value={f.capitalCompanyId ?? ''}
             onChange={e => patch({ capitalCompanyId: e.target.value || null })} className={input}>

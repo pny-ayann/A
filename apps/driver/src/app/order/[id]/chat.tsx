@@ -2,12 +2,13 @@ import type { REALTIME_SUBSCRIBE_STATES, RealtimePostgresChangesPayload } from '
 import { readMark, subscribeAuthed, uniqueTopic } from '@takson/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { kstShort } from '@/lib/time';
 import { color, Notice } from '@/ui/kit';
+import { Text, TextInput } from '@/ui/text';
 
 type Message = { id: string; sender_id: string; body: string; created_at: string };
 const COLS = 'id, sender_id, body, created_at';
@@ -74,10 +75,10 @@ export default function Chat() {
             const mine = item.sender_id === myId;
             return (
               <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', gap: 2 }}>
-                <Text style={{ fontSize: 13, color: color.sub }}>{mine ? '나' : '관제'} · {kstShort(item.created_at)}</Text>
+                <Text style={{ fontSize: 15, color: color.sub }}>{mine ? '나' : '관제'} · {kstShort(item.created_at)}</Text>
                 <Text style={{
                   maxWidth: '85%', fontSize: 18, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12,
-                  color: mine ? '#fff' : color.text, backgroundColor: mine ? color.primary : '#fff',
+                  color: color.text, backgroundColor: mine ? color.primary : '#fff',
                   borderWidth: mine ? 0 : 1, borderColor: color.line,
                 }}>{item.body}</Text>
               </View>
@@ -86,11 +87,11 @@ export default function Chat() {
         {error && <View style={{ paddingHorizontal: 16 }}><Notice tone="danger">{error}</Notice></View>}
         <View style={{ flexDirection: 'row', gap: 8, padding: 12, borderTopWidth: 1, borderTopColor: color.line, backgroundColor: '#fff' }}>
           <TextInput accessibilityLabel="문의 내용" value={text} onChangeText={setText} placeholder="관제에 보낼 말" multiline
-            placeholderTextColor="#9CA3AF"
-            style={{ flex: 1, minHeight: 48, maxHeight: 120, fontSize: 18, borderWidth: 1, borderColor: color.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 }} />
+            placeholderTextColor={color.sub}
+            style={{ flex: 1, minHeight: 48, maxHeight: 120, fontSize: 18, borderWidth: 2, borderColor: color.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 }} />
           <Pressable accessibilityRole="button" accessibilityLabel="보내기" onPress={() => void send()} disabled={sending || !text.trim()}
             style={{ justifyContent: 'center', paddingHorizontal: 18, borderRadius: 10, backgroundColor: color.primary, opacity: sending || !text.trim() ? 0.5 : 1 }}>
-            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>보내기</Text>
+            <Text style={{ color: color.onPrimary, fontSize: 20, fontWeight: '900' }}>보내기</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

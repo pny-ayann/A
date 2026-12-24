@@ -1,7 +1,7 @@
-import { errorMessage, KIND_LABEL } from '@takson/shared';
+import { errorMessage, kindLabel } from '@takson/shared';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DocSlots } from '@/components/DocSlots';
 import { PhotoSlots } from '@/components/PhotoSlots';
@@ -14,6 +14,7 @@ import { useOrder } from '@/lib/orders/useOrder';
 import { supabase } from '@/lib/supabase';
 import { kstShort, won } from '@/lib/time';
 import { BigButton, Body, Card, color, Notice, Plate } from '@/ui/kit';
+import { Text } from '@/ui/text';
 
 const STATUS_LABEL = {
   open: '접수', assigned: '배차됨', arrived_pickup: '수락함', driving: '운행 중', completed: '완료', cancelled: '취소',
@@ -80,10 +81,10 @@ export default function OrderDetail() {
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
         <Card>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            <Text style={{ fontSize: 20, fontWeight: '800', color: done ? color.ok : color.primary }}>{STATUS_LABEL[order.status]}</Text>
-            <Text style={{ fontSize: 16, color: color.sub }}>{order.order_no} · {KIND_LABEL[order.kind]}</Text>
-            {order.reserved_at ? <Text style={{ fontSize: 16, fontWeight: '800', color: color.warn }}>[예약] {kstShort(order.reserved_at)}</Text> : null}
-            <Text style={{ marginLeft: 'auto', fontSize: 20, fontWeight: '800', color: color.text }}>
+            <Text style={{ fontSize: 22, fontWeight: '900', color: done ? '#fff' : color.onPrimary, backgroundColor: done ? color.ok : color.primary, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 7, overflow: 'hidden' }}>{STATUS_LABEL[order.status]}</Text>
+            <Text style={{ fontSize: 16, color: color.sub }}>{order.order_no} · {kindLabel(order.kind, order.docs_daeri)}</Text>
+            {order.reserved_at ? <Text style={{ fontSize: 18, fontWeight: '900', color: color.warn }}>[예약] {kstShort(order.reserved_at)}</Text> : null}
+            <Text style={{ marginLeft: 'auto', fontSize: 25, fontWeight: '900', color: color.text }}>
               {won(order.fare)} · <Text style={{ color: order.payment_method === 'cash' ? color.ok : color.danger }}>{order.payment_method === 'cash' ? '현금' : '후불'}</Text>
             </Text>
           </View>

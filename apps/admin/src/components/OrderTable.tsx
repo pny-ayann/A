@@ -1,4 +1,5 @@
 'use client';
+import { kindLabel } from '@takson/shared';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { StatusMenu } from './StatusMenu';
@@ -43,7 +44,7 @@ const COLS: Col[] = [
   { id: 'pickup', head: '출발', td: 'w-1/2 max-w-0 min-w-[8rem]', sort: o => placeOf(o.pickup_area, o.pickup_address), cell: o => (
     <div className="truncate" title={o.pickup_address}>
       {o.kind === 'daeri' && <span className="mr-1 rounded bg-slate-200 px-1 text-xs">대리</span>}
-      {o.kind === 'docs' && <span className="mr-1 rounded bg-orange-100 px-1 text-xs text-orange-800">★팩스★</span>}
+      {o.kind === 'docs' && <span className="mr-1 rounded bg-orange-100 px-1 text-xs text-orange-800">{kindLabel(o.kind, o.docs_daeri)}</span>}
       {placeOf(o.pickup_area, o.pickup_address)}
     </div>
   ) },

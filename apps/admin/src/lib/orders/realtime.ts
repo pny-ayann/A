@@ -6,6 +6,7 @@ export type OrderRow = {
   order_no: string;
   status: OrderStatus;
   kind: OrderKind;
+  docs_daeri: boolean;
   company_id: string;
   driver_id: string | null;
   reserved_at: string | null;
@@ -26,7 +27,7 @@ export type OrderRow = {
 };
 
 export const ORDER_ROW_COLUMNS =
-  'id, order_no, status, kind, company_id, driver_id, reserved_at, pickup_area, dropoff_area, pickup_address, dropoff_address, vehicle_number, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, fare, payment_method, dispatch_mode, created_at, updated_at';
+  'id, order_no, status, kind, docs_daeri, company_id, driver_id, reserved_at, pickup_area, dropoff_area, pickup_address, dropoff_address, vehicle_number, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, fare, payment_method, dispatch_mode, created_at, updated_at';
 
 export type OrderChange = {
   eventType: 'INSERT' | 'UPDATE' | 'DELETE';

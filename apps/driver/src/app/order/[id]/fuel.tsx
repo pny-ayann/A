@@ -1,6 +1,6 @@
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraCapture } from '@/components/CameraCapture';
 import { useAuth } from '@/lib/auth/AuthProvider';
@@ -10,6 +10,7 @@ import { usePhotoQueue } from '@/lib/photos/PhotoQueueProvider';
 import { supabase } from '@/lib/supabase';
 import { kstShort, won } from '@/lib/time';
 import { BigButton, Body, Card, color, Field, Notice } from '@/ui/kit';
+import { Text } from '@/ui/text';
 
 type Receipt = { id: string; amount: number; created_at: string };
 
@@ -90,7 +91,7 @@ function Row({ left, right, warn }: { left: string; right: string; warn?: boolea
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
       <Text style={{ fontSize: 18, fontWeight: '700', color: color.text }}>{left}</Text>
-      <Text style={{ fontSize: 16, color: warn ? color.warn : color.sub }}>{right}</Text>
+      <Text style={{ fontSize: 18, color: warn ? color.warn : color.sub }}>{right}</Text>
     </View>
   );
 }

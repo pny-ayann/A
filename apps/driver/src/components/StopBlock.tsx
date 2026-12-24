@@ -1,7 +1,8 @@
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { navLinks, telLink } from '@/lib/orders/nav';
 import type { Stop } from '@/lib/orders/useOrder';
 import { color } from '@/ui/kit';
+import { Text } from '@/ui/text';
 
 /** 앱 길안내를 열고, 앱이 없으면 카카오맵 웹으로 */
 async function open(url: string | null, fallback: string) {
@@ -38,10 +39,10 @@ function Chip({ label, onPress }: { label: string; onPress: () => void }) {
 
 const s = StyleSheet.create({
   box: { gap: 6, paddingVertical: 8, borderTopWidth: 1, borderTopColor: color.line },
-  title: { fontSize: 15, fontWeight: '700', color: color.sub },
-  addr: { fontSize: 19, fontWeight: '600', color: color.text, lineHeight: 26 },
-  sub: { fontSize: 16, color: color.sub },
+  title: { fontSize: 17, fontWeight: '700', color: color.sub },
+  addr: { fontSize: 23, fontWeight: '900', color: color.text, lineHeight: 31 },
+  sub: { fontSize: 18, color: color.sub },
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  chip: { minHeight: 48, minWidth: 88, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: color.primary, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  chipText: { fontSize: 17, fontWeight: '700', color: color.primary },
+  chip: { minHeight: 54, minWidth: 88, paddingHorizontal: 14, borderRadius: 10, borderWidth: 2, borderColor: color.text, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  chipText: { fontSize: 19, fontWeight: '700', color: color.text },
 });
