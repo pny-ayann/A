@@ -1,13 +1,13 @@
 import { errorMessage } from '@takson/shared';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { kstInputToIso } from '@/lib/newOrder/reserve';
 import { editPatch, editRefusedMessage } from '@/lib/orders/edit';
 import { useOrder } from '@/lib/orders/useOrder';
 import { supabase } from '@/lib/supabase';
 import { kstParts } from '@/lib/time';
-import { BigButton, Card, color, Field, Notice, Screen } from '@/ui/kit';
+import { BigButton, Body, Card, Chip, Field, Heading, Notice, Screen } from '@/ui/kit';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const orNull = (s: string) => (s.trim() === '' ? null : s.trim());
@@ -24,16 +24,6 @@ function rowOf(x: Form): Record<string, unknown> {
     pickup_detail: orNull(v.pickupDetail!), pickup_contact_name: orNull(v.pickupName!), pickup_contact_phone: orNull(v.pickupPhone!),
     dropoff_detail: orNull(v.dropoffDetail!), dropoff_contact_name: orNull(v.dropoffName!), dropoff_contact_phone: orNull(v.dropoffPhone!),
   };
-}
-
-function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress}
-      style={{ flex: 1, minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-        borderWidth: 1, borderColor: on ? color.primary : color.line, backgroundColor: on ? color.primary : '#fff' }}>
-      <Text style={{ fontSize: 16, fontWeight: '700', color: on ? '#fff' : color.text }}>{label}</Text>
-    </Pressable>
-  );
 }
 
 /**
@@ -109,13 +99,13 @@ export default function EditOrder() {
   return (
     <Screen>
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: '700' }}>출발지 · {order.pickup.address}</Text>
+        <Heading>출발지 · {order.pickup.address}</Heading>
         <Field label="상세주소" {...f('pickupDetail')} />
         <Field label="담당자" {...f('pickupName')} />
         <Field label="연락처" keyboardType="phone-pad" {...f('pickupPhone')} />
       </Card>
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: '700' }}>도착지 · {order.dropoff.address}</Text>
+        <Heading>도착지 · {order.dropoff.address}</Heading>
         <Field label="상세주소" {...f('dropoffDetail')} />
         <Field label="담당자" {...f('dropoffName')} />
         <Field label="연락처" keyboardType="phone-pad" {...f('dropoffPhone')} />
@@ -125,8 +115,9 @@ export default function EditOrder() {
         <Field label="차량번호 (필수)" {...f('vehicleNumber')} />
         <Field label="차종" {...f('vehicleModel')} />
         <Field label="색상" {...f('vehicleColor')} />
+        <Body style={{ fontWeight: '700' }}>변속기</Body>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Chip label="변속기 모름" on={trans === ''} onPress={() => setTrans('')} />
+          <Chip label="모름" on={trans === ''} onPress={() => setTrans('')} />
           <Chip label="오토" on={trans === 'auto'} onPress={() => setTrans('auto')} />
           <Chip label="수동" on={trans === 'manual'} onPress={() => setTrans('manual')} />
         </View>

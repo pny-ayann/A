@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { pickAddress } from '@/lib/newOrder/pick';
-import { BigButton, Body, Field, Screen } from '@/ui/kit';
+import { BigButton, Body, color, Field, Screen } from '@/ui/kit';
 
 // 카카오(다음) 우편번호 서비스: 키 없이 무료로 쓰는 주소 검색 화면. 고르면 앱으로 주소를 보낸다.
 const HTML = `<!doctype html><html><head><meta charset="utf-8">
@@ -47,7 +48,7 @@ export default function AddressSearch() {
     return <Screen><TypeIn note="도로명이나 지번 주소를 그대로 입력해 주세요." /></Screen>;
   }
   return (
-    <View style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }} edges={['bottom']}>
       {/* baseUrl이 없으면 검색 결과를 눌러도 선택 신호가 앱까지 오지 않는다 (about:blank 출처) */}
       <WebView
         originWhitelist={['*']}
@@ -61,6 +62,6 @@ export default function AddressSearch() {
       <View style={{ padding: 12 }}>
         <BigButton label="검색이 안 되면: 주소 직접 입력" tone="plain" onPress={() => setManual(true)} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

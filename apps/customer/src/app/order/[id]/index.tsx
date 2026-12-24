@@ -1,23 +1,23 @@
 import { errorMessage, kindLabel } from '@takson/shared';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Linking, Platform, Text, View } from 'react-native';
+import { Alert, Linking, Platform, View } from 'react-native';
 import { actionsFor } from '@/lib/orders/actions';
 import { ago, statusLabel } from '@/lib/orders/labels';
 import { useOrder, type Stop } from '@/lib/orders/useOrder';
 import { supabase } from '@/lib/supabase';
 import { kstShort, won } from '@/lib/time';
 import { useFocusedInterval } from '@/lib/useInterval';
-import { BigButton, Body, Card, color, Notice, Plate, Screen, Title } from '@/ui/kit';
+import { BigButton, Body, Card, color, Heading, Notice, Plate, Screen, Title } from '@/ui/kit';
 
 const STEPS = ['open', 'assigned', 'arrived_pickup', 'driving', 'completed'] as const;
 const RUNNING = ['assigned', 'arrived_pickup', 'driving'];
 
 function StopBlock({ title, stop }: { title: string; stop: Stop }) {
   return (
-    <View style={{ gap: 2 }}>
-      <Text style={{ fontSize: 14, color: color.sub, fontWeight: '700' }}>{title}</Text>
-      <Body>{stop.address}{stop.detail ? ` ${stop.detail}` : ''}</Body>
+    <View style={{ gap: 4, paddingVertical: 6 }}>
+      <Body sub style={{ fontWeight: '700' }}>{title}</Body>
+      <Body style={{ fontSize: 23, lineHeight: 31, fontWeight: '900' }}>{stop.address}{stop.detail ? `\n${stop.detail}` : ''}</Body>
       {!!(stop.contact_name || stop.contact_phone) && (
         <Body sub>{[stop.contact_name, stop.contact_phone].filter(Boolean).join(' · ')}</Body>
       )}
@@ -72,26 +72,26 @@ export default function OrderDetail() {
       <View style={{ gap: 4 }}>
         <Title>{statusLabel(order.status)}</Title>
         <Body sub>오더 번호 {order.order_no}</Body>
-        {!!order.reserved_at && <Body style={{ color: color.warn, fontWeight: '700' }}>[예약] {kstShort(order.reserved_at)}</Body>}
+        {!!order.reserved_at && <Body style={{ color: color.warn, fontSize: 21, lineHeight: 29, fontWeight: '900' }}>예약 {kstShort(order.reserved_at)}</Body>}
       </View>
 
       {order.status !== 'cancelled' && (
         <View style={{ flexDirection: 'row', gap: 4 }}>
           {STEPS.map((s, i) => (
-            <View key={s} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: i <= stepIdx ? color.primary : color.line }} />
+            <View key={s} style={{ flex: 1, height: 12, borderRadius: 4, borderWidth: 1.5, borderColor: i <= stepIdx ? color.text : color.line, backgroundColor: i <= stepIdx ? color.primary : '#fff' }} />
           ))}
         </View>
       )}
 
       {!!order.driver_id && (
         <Card>
-          <Text style={{ fontSize: 14, color: color.sub, fontWeight: '700' }}>기사</Text>
+          <Heading>기사</Heading>
           <Body>{driver?.name ?? '기사'}{driver?.phone ? ` · ${driver.phone}` : ''}</Body>
           {!!driver?.phone && order.status !== 'completed' && (
             <BigButton label="기사에게 전화" tone="plain" onPress={() => void Linking.openURL(`tel:${driver.phone}`)} />
           )}
           {running && (loc
-            ? <BigButton label={`카카오맵에서 기사 위치 보기 (${ago(loc.updated_at, now)})`} tone="plain"
+            ? <BigButton label={`기사 위치 보기 (${ago(loc.updated_at, now)})`} tone="plain"
                 onPress={() => void Linking.openURL(`https://map.kakao.com/link/map/${encodeURIComponent('기사 위치')},${loc.lat},${loc.lng}`)} />
             : <Body sub>기사 위치를 아직 받지 못했어요.</Body>)}
         </Card>
@@ -109,7 +109,7 @@ export default function OrderDetail() {
         {!!(order.vehicle_model || order.vehicle_color || order.transmission) && (
           <Body sub>{[order.vehicle_model, order.vehicle_color, order.transmission === 'auto' ? '오토' : order.transmission === 'manual' ? '수동' : null].filter(Boolean).join(' · ')}</Body>
         )}
-        <Body>{won(order.fare)} · {order.payment_method === 'cash' ? '현금' : '후불'}{order.distance_km ? ` · ${order.distance_km}km` : ''}</Body>
+        <Body style={{ fontSize: 23, lineHeight: 31, fontWeight: '900' }}>{won(order.fare)} · {order.payment_method === 'cash' ? '현금' : '후불'}{order.distance_km ? ` · ${order.distance_km}km` : ''}</Body>
         {order.missions.length > 0 && <Body sub>미션: {order.missions.map(m => m.name).join(', ')}</Body>}
         {!!order.driver_memo && <Body sub>기사 메모: {order.driver_memo}</Body>}
       </Card>
@@ -123,7 +123,7 @@ export default function OrderDetail() {
       {!!actionError && <Notice tone="danger">{actionError}</Notice>}
 
       <Card>
-        <Text style={{ fontSize: 14, color: color.sub, fontWeight: '700' }}>기록</Text>
+        <Heading>기록</Heading>
         <Body sub>{kstShort(order.created_at)} 접수</Body>
         {statusEvents.map(e => (
           <Body key={e.id} sub>{kstShort(e.created_at)} {statusLabel(e.to_status as never)}{e.reason ? ` – ${e.reason}` : ''}</Body>

@@ -5,7 +5,7 @@ import { Image, Modal, Pressable, Text, View } from 'react-native';
 import { DOC_STATUS_TEXT, docLabel, photoGrid, SLOT_LABEL, type DocRow, type PhotoRow } from '@/lib/orders/photos';
 import { supabase } from '@/lib/supabase';
 import { kstShort, won } from '@/lib/time';
-import { Body, Card, color, Screen, Title } from '@/ui/kit';
+import { Body, Card, color, Heading, Screen, Title } from '@/ui/kit';
 
 type Receipt = { id: string; amount: number; path: string; created_at: string };
 
@@ -16,10 +16,10 @@ function Thumb({ label, url, sub, onOpen }: { label: string; url: string | null;
       {url
         ? <Image source={{ uri: url }} style={{ width: '100%', aspectRatio: 1, borderRadius: 8, backgroundColor: color.line }} />
         : <View style={{ width: '100%', aspectRatio: 1, borderRadius: 8, borderWidth: 1, borderColor: color.line, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: color.sub, fontSize: 14 }}>없음</Text>
+            <Text style={{ color: color.sub, fontSize: 16 }}>없음</Text>
           </View>}
-      <Text style={{ fontSize: 14, color: color.text }}>{label}</Text>
-      {sub ? <Text style={{ fontSize: 12, color: color.sub }}>{sub}</Text> : null}
+      <Text style={{ fontSize: 16, fontWeight: '700', color: color.text }}>{label}</Text>
+      {sub ? <Text style={{ fontSize: 15, color: color.sub }}>{sub}</Text> : null}
     </Pressable>
   );
 }
@@ -112,7 +112,7 @@ export default function Photos() {
       )}
       {receipts.length > 0 && (
         <Card>
-          <Text style={{ fontSize: 17, fontWeight: '700' }}>주유비 {won(receipts.reduce((s, r) => s + r.amount, 0))}</Text>
+          <Heading>주유비 {won(receipts.reduce((s, r) => s + r.amount, 0))}</Heading>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
             {receipts.map(r => <Thumb key={r.id} label={won(r.amount)} url={r.url} sub={kstShort(r.created_at)} onOpen={() => setOpen(r.url)} />)}
           </View>
@@ -124,7 +124,7 @@ export default function Photos() {
         <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={() => setOpen(null)}
           style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center' }}>
           {!!open && <Image source={{ uri: open }} style={{ width: '100%', height: '80%' }} resizeMode="contain" />}
-          <Text style={{ color: '#fff', textAlign: 'center', fontSize: 16, marginTop: 12 }}>눌러서 닫기</Text>
+          <Text style={{ color: '#fff', textAlign: 'center', fontSize: 20, fontWeight: '700', marginTop: 12 }}>눌러서 닫기</Text>
         </Pressable>
       </Modal>
     </Screen>
