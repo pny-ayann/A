@@ -9,14 +9,16 @@ import '@/lib/location/task'; // 화면 꺼짐 위치 작업 등록 (앱 시작 
 import { PushSetup } from '@/lib/push/PushSetup';
 import { PhotoQueueProvider } from '@/lib/photos/PhotoQueueProvider';
 import { color } from '@/ui/kit';
+import { TextSizeProvider, useTextScale } from '@/ui/text';
 
 function Gate() {
   const { ready, route } = useAuth();
+  const scale = useTextScale();
   if (!ready) {
     return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: color.bg }}><ActivityIndicator size="large" /></View>;
   }
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, headerStyle: { backgroundColor: color.text }, headerTintColor: '#fff', headerTitleStyle: { fontSize: 22 * scale, fontWeight: '900' } }}>
       <Stack.Protected guard={route === 'login'}>
         <Stack.Screen name="login" />
         <Stack.Screen name="signup" />
@@ -32,6 +34,7 @@ function Gate() {
         <Stack.Screen name="order/[id]/fuel" options={{ headerShown: true, title: '주유 등록' }} />
         <Stack.Screen name="wallet/withdraw" options={{ headerShown: true, title: '출금 신청' }} />
         <Stack.Screen name="wallet/account" options={{ headerShown: true, title: '받을 계좌' }} />
+        <Stack.Screen name="text-size" options={{ headerShown: true, title: '글씨 크기' }} />
         <Stack.Screen name="examples/[companyId]" options={{ headerShown: true, title: '작성방법 예시' }} />
       </Stack.Protected>
     </Stack>
@@ -47,15 +50,15 @@ export default Sentry.wrap(RootLayout);
 function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <StatusBar style="dark" />
+      <TextSizeProvider><AuthProvider>
+        <StatusBar style="light" />
         <PhotoQueueProvider>
           <LocationReporter>
             <Gate />
             <PushSetup />
           </LocationReporter>
         </PhotoQueueProvider>
-      </AuthProvider>
+      </AuthProvider></TextSizeProvider>
     </SafeAreaProvider>
   );
 }

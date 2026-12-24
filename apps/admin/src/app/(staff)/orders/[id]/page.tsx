@@ -1,4 +1,4 @@
-import { KIND_LABEL, type OrderKind, type OrderStatus } from '@takson/shared';
+import { kindLabel, type OrderKind, type OrderStatus } from '@takson/shared';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AssignPanel } from '@/components/AssignPanel';
@@ -103,7 +103,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <h1 className="text-xl font-bold">{order.order_no} · {company?.name ?? '?'} · {order.pickup_area ?? '?'} → {order.dropoff_area ?? '?'}</h1>
         <span className="rounded bg-ink px-2 py-0.5 text-sm text-white">{STATUS_LABEL[status]}</span>
         {order.kind === 'daeri' && <span className="rounded bg-purple-100 px-2 py-0.5 text-xs text-purple-700">대리</span>}
-        {order.kind === 'docs' && <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-800">{KIND_LABEL[order.kind as OrderKind]} · {capitalName ?? '?'}</span>}
+        {order.kind === 'docs' && <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-800">{kindLabel(order.kind as OrderKind, order.docs_daeri)} · {capitalName ?? '?'}</span>}
         {order.dispatch_mode === 'staff_only' && <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">관제 배차 전용</span>}
         <div id="order-save-note" className="ml-auto text-sm" />
       </div>

@@ -1,11 +1,12 @@
 import { router, type Href } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { usePhotoQueue } from '@/lib/photos/PhotoQueueProvider';
 import { lostReasons, type Slot } from '@/lib/photos/queue';
 import { photoSlotState } from '@/lib/photos/slotState';
 import { photoTodo } from '@/lib/photos/steps';
 import { useUploadedPhotos } from '@/lib/photos/useUploadedPhotos';
 import { BigButton, color } from '@/ui/kit';
+import { Text } from '@/ui/text';
 
 export const SLOTS: Slot[] = ['front', 'back', 'left', 'right', 'dashboard', 'key'];
 export const SLOT_LABEL: Record<Slot, string> = { front: '앞', back: '뒤', left: '왼쪽', right: '오른쪽', dashboard: '계기판', key: '차키' };
@@ -62,16 +63,16 @@ export function PhotoSlots({ orderId, phase, missing, rejected = {}, aiFlagged =
 }
 
 const s = StyleSheet.create({
-  head: { fontSize: 17, fontWeight: '700', color: color.text },
-  pending: { fontSize: 16, fontWeight: '700', color: color.warn, backgroundColor: color.warnBg, padding: 10, borderRadius: 8 },
+  head: { fontSize: 22, fontWeight: '900', color: color.text },
+  pending: { fontSize: 18, fontWeight: '700', color: color.warn, backgroundColor: color.warnBg, padding: 10, borderRadius: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  cell: { width: '31%', minHeight: 72, borderRadius: 12, borderWidth: 2, borderColor: color.line, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', overflow: 'hidden' },
+  cell: { width: '31%', minHeight: 72, borderRadius: 10, borderWidth: 2, borderColor: color.line, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', overflow: 'hidden' },
   photo: { width: '100%', height: 84 },
-  done: { borderColor: color.ok, borderStyle: 'solid', backgroundColor: '#ECFDF5' },
+  done: { borderColor: color.ok, borderStyle: 'solid', backgroundColor: color.okBg },
   queued: { borderColor: color.warn, borderStyle: 'solid', backgroundColor: color.warnBg },
-  bad: { borderColor: color.danger, borderStyle: 'solid', backgroundColor: '#FEF2F2' },
-  aiHelp: { fontSize: 16, fontWeight: '700', color: color.danger },
+  bad: { borderColor: color.danger, borderStyle: 'solid', backgroundColor: color.dangerBg },
+  aiHelp: { fontSize: 18, fontWeight: '700', color: color.danger },
   badText: { color: color.danger, fontWeight: '700', textAlign: 'center' },
-  cellLabel: { fontSize: 18, fontWeight: '700', color: color.text },
-  cellState: { fontSize: 14, color: color.sub },
+  cellLabel: { fontSize: 20, fontWeight: '700', color: color.text },
+  cellState: { fontSize: 16, color: color.sub },
 });

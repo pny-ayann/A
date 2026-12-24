@@ -101,8 +101,8 @@ test('서류 확인·사진 불인정 이력', () => {
 });
 test('서류탁송 캐피탈 회사도 수정 칸에 들어간다', () => {
   const before = rowToForm({ kind: 'takson', capital_company_id: null });
-  const after = { ...before, kind: 'docs' as const, capitalCompanyId: 'cap1' };
-  expect(changedColumns(before, after)).toMatchObject({ kind: 'docs', capital_company_id: 'cap1' });
+  const after = { ...before, kind: 'docs' as const, capitalCompanyId: 'cap1', docsDaeri: true };
+  expect(changedColumns(before, after)).toMatchObject({ kind: 'docs', docs_daeri: true, capital_company_id: 'cap1' });
 });
 
 import { changedExtras } from './actions';

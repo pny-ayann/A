@@ -29,6 +29,8 @@ export type OrderForm = {
   staffOnly: boolean;
   /** 서류탁송일 때만 (캐피탈 회사 id) */
   capitalCompanyId: string | null;
+  /** 서류탁송일 때만: 대리면 true, 탁송이면 비움 */
+  docsDaeri?: boolean;
 };
 
 export const emptyPlace = (): Place => ({
@@ -72,6 +74,7 @@ export function toOrderInsert(f: OrderForm): Record<string, unknown> {
   return {
     company_id: f.companyId,
     kind: f.kind,
+    docs_daeri: f.kind === 'docs' && !!f.docsDaeri,
     capital_company_id: f.kind === 'docs' ? f.capitalCompanyId : null,
     dispatch_mode: f.staffOnly ? 'staff_only' : 'open',
     reserved_at: f.reservedAt,

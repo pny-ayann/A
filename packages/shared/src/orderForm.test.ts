@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { emptyPlace, toOrderInsert, validateOrderForm, type OrderForm } from './orderForm';
-import { KIND_LABEL } from './types';
+import { KIND_LABEL, kindLabel } from './types';
 
 const now = new Date('2026-11-17T03:00:00Z');
 const place = (address: string) => ({ ...emptyPlace(), address, area: '중구 태평로1가', lat: 37.56, lng: 126.97 });
@@ -57,5 +57,14 @@ test('서류탁송은 캐피탈 회사가 필요하다', () => {
 test('일반탁송은 캐피탈 회사 없이 통과', () => { expect(validateOrderForm({ ...okForm, kind: 'takson' }, now)).toBeNull(); });
 test('일반탁송으로 바꾸면 RPC 값의 capital_company_id는 null', () => {
   expect(toOrderInsert({ ...okForm, kind: 'takson', capitalCompanyId: 'cap1' }).capital_company_id).toBeNull();
+});
+test('서류 오더의 대리 표시는 서류 오더일 때만 저장한다', () => {
+  expect(toOrderInsert({ ...okForm, kind: 'docs', docsDaeri: true }).docs_daeri).toBe(true);
+  expect(toOrderInsert({ ...okForm, kind: 'docs' }).docs_daeri).toBe(false);
+  expect(toOrderInsert({ ...okForm, kind: 'takson', docsDaeri: true }).docs_daeri).toBe(false);
+});
+test('서류 오더 이름에는 탁송·대리가 붙는다', () => {
+  expect([kindLabel('docs'), kindLabel('docs', true), kindLabel('daeri'), kindLabel('takson')])
+    .toEqual(['★팩스★ 탁송', '★팩스★ 대리', '대리', '탁송']);
 });
 test('종류 이름', () => { expect(KIND_LABEL).toEqual({ takson: '탁송', docs: '서류탁송', daeri: '대리' }); });

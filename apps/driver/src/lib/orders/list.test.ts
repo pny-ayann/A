@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { cardView, searchOrders, sortByFare, sortOpenOrders, type OpenOrder } from './list';
 
 const o = (p: Partial<OpenOrder>): OpenOrder => ({
-  id: 'X', order_no: '1119-001', kind: 'takson', reserved_at: null, pickup_area: '강남구 역삼동', dropoff_area: '수원시 영통구',
+  id: 'X', order_no: '1119-001', kind: 'takson', docs_daeri: false, reserved_at: null, pickup_area: '강남구 역삼동', dropoff_area: '수원시 영통구',
   fare: 35000, payment_method: 'postpaid', distance_km: null, mission_names: [], capital_name: null, ...p,
 });
 
@@ -20,8 +20,8 @@ test('일반 오더는 가까운 순, 거리 모르는 건 뒤, 예약은 그 �
 test('카드 표시', () => {
   const v = cardView(o({ reserved_at: '2026-11-18T05:00:00Z', distance_km: 3.24, payment_method: 'cash', kind: 'daeri' }));
   expect(v).toEqual({
-    title: '강남구 역삼동 → 수원시 영통구', badge: '[예약] 11/18 14:00', distance: '3.2km', fare: '35,000원',
-    pay: '현금', kindLabel: '대리', pickup: '강남구 역삼동', docs: null,
+    title: '강남구 역삼동 → 수원시 영통구', badge: '예약 시간 11/18 14:00', distance: '3.2km', fare: '35,000원',
+    pay: '현금', drive: 'daeri', docs: null,
   });
   const plain = cardView(o({}));
   expect(plain.badge).toBeNull();
@@ -52,11 +52,11 @@ test('동네 이름이 없으면 대신 표시', () => {
   expect(cardView(o({ pickup_area: null, dropoff_area: null })).title).toBe('출발지 → 도착지');
 });
 
-test('서류탁송은 출발지 앞에 ★팩스★, 아래 줄에 캐피탈 회사', () => {
+test('서류 오더도 탁송·대리를 구분하고 캐피탈 회사를 보여 준다', () => {
   const v = cardView(o({ kind: 'docs', capital_name: 'KB할부', pickup_area: '종로구 관철동' }));
-  expect(v.pickup).toBe('★팩스★ 종로구 관철동');
+  expect(v.drive).toBe('takson');
+  expect(cardView(o({ kind: 'docs', docs_daeri: true })).drive).toBe('daeri');
   expect(v.docs).toBe('KB할부');
-  expect(v.kindLabel).toBe('서류탁송');
   expect(cardView(o({ kind: 'docs' })).docs).toBeNull();
-  expect(cardView(o({ kind: 'takson', pickup_area: '종로구 관철동' })).pickup).toBe('종로구 관철동');
+  expect(cardView(o({ kind: 'takson' })).drive).toBe('takson');
 });

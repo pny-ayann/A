@@ -243,6 +243,19 @@ describe('접수와 목록', () => {
       .toEqual({ capital_company_id: null });
   });
 
+  test('서류 대리는 접수부터 기사 목록까지 남고, 일반 오더로 바꾸면 비운다', async () => {
+    const cap = await seedCapital(w.db, { pages: 0 });
+    const r = await as(w.db, w.op, tx => tx.query<{ id: string }>('select create_order($1, $2, $3) id', [
+      JSON.stringify({ company_id: w.A, kind: 'docs', docs_daeri: true, capital_company_id: cap.companyId,
+        pickup_address: '가', dropoff_address: '나', payment_method: 'postpaid', fare: 1000 }),
+      '[]', [],
+    ]));
+    const list = await as(w.db, w.d, tx => tx.query('select kind, docs_daeri from list_open_orders()'));
+    expect(list.rows).toEqual([{ kind: 'docs', docs_daeri: true }]);
+    const u = await w.db.query(`update orders set kind='takson' where id=$1 returning docs_daeri`, [r.rows[0]!.id]);
+    expect(u.rows).toEqual([{ docs_daeri: false }]);
+  });
+
   test('list_open_orders에 capital_name이 나온다', async () => {
     const cap = await seedCapital(w.db, { name: 'KB할부', pages: 0 });
     await seedOrder(w.db, w.A, { kind: 'docs', capital_company_id: cap.companyId });

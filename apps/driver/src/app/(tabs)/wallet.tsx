@@ -1,17 +1,18 @@
 import { entryStatus } from '@takson/shared';
 import { router, type Href } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { kstShort, won } from '@/lib/time';
 import { useWallet } from '@/lib/wallet/useWallet';
 import { BigButton, Body, Card, color, Notice, Screen, Title } from '@/ui/kit';
+import { Text } from '@/ui/text';
 
 const REQ_LABEL = { requested: '신청됨', sending: '보내는 중', paid: '지급 완료', rejected: '거절' } as const;
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-      <Text style={{ fontSize: strong ? 18 : 16, color: strong ? color.text : color.sub, fontWeight: strong ? '700' : '400' }}>{label}</Text>
-      <Text style={{ fontSize: strong ? 22 : 16, color: color.text, fontWeight: '700' }}>{value}</Text>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Text style={{ fontSize: strong ? 20 : 18, color: strong ? color.text : color.sub, fontWeight: strong ? '700' : '400' }}>{label}</Text>
+      <Text style={{ fontSize: strong ? 32 : 20, color: color.text, fontWeight: strong ? '900' : '700' }}>{value}</Text>
     </View>
   );
 }
@@ -44,15 +45,15 @@ export default function Wallet() {
       </View>
 
       <Card>
-        <Text style={{ fontSize: 14, color: color.sub, fontWeight: '700' }}>내역</Text>
+        <Text style={{ fontSize: 20, color: color.text, fontWeight: '900' }}>내역</Text>
         {entries.length === 0 && <Body sub>아직 내역이 없어요.</Body>}
         {entries.map(e => {
           const status = e.kind === 'withdraw' && e.ref_id ? REQ_LABEL[reqOf.get(e.ref_id)?.status ?? 'requested'] : entryStatus(e, now);
           return (
             <View key={e.id} style={{ gap: 2, paddingVertical: 6, borderTopWidth: 1, borderTopColor: color.line }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                <Text style={{ flex: 1, fontSize: 16, color: color.text }}>{e.label}</Text>
-                <Text style={{ fontSize: 16, fontWeight: '700', color: e.amount < 0 ? color.danger : color.ok }}>
+                <Text style={{ flex: 1, fontSize: 18, color: color.text }}>{e.label}</Text>
+                <Text style={{ fontSize: 20, fontWeight: '900', color: e.amount < 0 ? color.danger : color.ok }}>
                   {e.amount > 0 ? '+' : '−'}{won(Math.abs(e.amount))}
                 </Text>
               </View>

@@ -1,12 +1,13 @@
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Linking, Pressable, Text } from 'react-native';
+import { Linking, Pressable } from 'react-native';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { useLocationStatus } from '@/lib/location/LocationReporter';
 import { myActiveOrders, type ActiveRow } from '@/lib/orders/useOrder';
 import { useFocusedInterval } from '@/lib/useInterval';
 import { kstShort, won } from '@/lib/time';
 import { BigButton, Body, Card, color, Notice, Screen, Title } from '@/ui/kit';
+import { Text } from '@/ui/text';
 
 const STATUS: Record<string, string> = { assigned: '배차됨', arrived_pickup: '수락함', driving: '운행 중' };
 
@@ -33,10 +34,10 @@ export default function Current() {
       {rows.map(r => (
         <Pressable key={r.id} accessibilityRole="button" onPress={() => router.push(`/order/${r.id}` as Href)}>
           <Card>
-            <Text style={{ fontSize: 17, fontWeight: '800', color: color.primary }}>
+            <Text style={{ alignSelf: 'flex-start', fontSize: 20, fontWeight: '900', color: color.onPrimary, backgroundColor: color.primary, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 7, overflow: 'hidden' }}>
               {STATUS[r.status]}{r.reserved_at ? `  [예약] ${kstShort(r.reserved_at)}` : ''}
             </Text>
-            <Text style={{ fontSize: 20, fontWeight: '700', color: color.text }}>{r.pickup_area || '출발지'} → {r.dropoff_area || '도착지'}</Text>
+            <Text style={{ fontSize: 25, lineHeight: 33, fontWeight: '900', color: color.text }}>{r.pickup_area || '출발지'} → {r.dropoff_area || '도착지'}</Text>
             <Body>{won(r.fare)} · {r.payment_method === 'cash' ? '현금' : '후불'}</Body>
           </Card>
         </Pressable>
