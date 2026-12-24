@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { KakaoMap, type MapMarker } from '@/components/KakaoMap';
 import { OrderTable } from '@/components/OrderTable';
 import { STATUS_LABEL, STATUS_ORDER, isUnassignedOverdue } from '@/lib/orders/labels';
+import { clampFont, FONT_DEFAULT } from '@/lib/orders/columns';
 import { applyChange, boardSince, filterOrders, ORDER_ROW_COLUMNS, type OrderChange, type OrderRow } from '@/lib/orders/realtime';
 import { browserClient } from '@/lib/supabase/browser';
 import { subscribeAuthed } from '@/lib/supabase/realtime';
@@ -13,6 +14,21 @@ type Named = { id: string; name: string };
 export type DriverLocation = { driver_id: string; lat: number; lng: number; updated_at: string };
 const ACTIVE: OrderStatus[] = ['assigned', 'arrived_pickup', 'driving'];
 const input = 'rounded border px-2 py-1 text-sm';
+const FKEY = 'orderBoard.fontSize';
+
+/** 관제판 글씨 크기: 숫자로 적거나 −/+ 로. 이 브라우저에 기억. 적는 동안은 그대로 두고, 칸을 벗어나면 범위에 맞춘다 */
+function useFontSize() {
+  const [text, setText] = useState(String(FONT_DEFAULT));
+  useEffect(() => {
+    try { setText(String(clampFont(localStorage.getItem(FKEY)))); } catch { /* 기본 크기 */ }
+  }, []);
+  const size = clampFont(text);
+  const save = (v: string) => {
+    setText(v);
+    try { localStorage.setItem(FKEY, String(clampFont(v))); } catch { /* 저장 못 해도 지금 화면은 바뀜 */ }
+  };
+  return { text, size, save };
+}
 
 export function OrderBoard({ initialOrders, companies, drivers, alertMin, initialLocations }: {
   initialOrders: OrderRow[];
@@ -30,6 +46,7 @@ export function OrderBoard({ initialOrders, companies, drivers, alertMin, initia
   const [payments, setPayments] = useState<OrderRow['payment_method'][]>([]);
   const [q, setQ] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const font = useFontSize();
   const [now, setNow] = useState<Date | null>(null);
   // 관제 확인을 기다리는 서류가 있는 오더 (기사님이 출발을 못 하고 기다림)
   const [docWait, setDocWait] = useState<Set<string>>(new Set());
@@ -147,6 +164,14 @@ export function OrderBoard({ initialOrders, companies, drivers, alertMin, initia
             onChange={e => setDate(e.target.value)} className={input} />
           <input type="search" aria-label="오더 검색" value={q} onChange={e => setQ(e.target.value)}
             placeholder="검색: 번호·업체·주소·차량번호·기사" className={`${input} w-72`} />
+          <div className="ml-auto flex items-center gap-1">
+            <label htmlFor="board-font" className="font-bold">글씨 크기</label>
+            <button type="button" aria-label="글씨 작게" onClick={() => font.save(String(clampFont(String(font.size - 1))))} className="rounded border px-2.5 py-1">−</button>
+            <input id="board-font" type="number" inputMode="numeric" min={10} max={30} title="10~30 사이 숫자 (기본 14)" value={font.text}
+              onChange={e => font.save(e.target.value)} onBlur={() => font.save(String(font.size))}
+              onKeyDown={e => { if (e.key === 'Enter') font.save(String(font.size)); }} className={`${input} w-16 text-center`} />
+            <button type="button" aria-label="글씨 크게" onClick={() => font.save(String(clampFont(String(font.size + 1))))} className="rounded border px-2.5 py-1">+</button>
+          </div>
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
           <label className="flex items-center gap-1">
@@ -167,7 +192,7 @@ export function OrderBoard({ initialOrders, companies, drivers, alertMin, initia
 
         <div className="min-h-0 flex-1 overflow-auto rounded border bg-white">
           <OrderTable orders={shown} companyName={companyName} driverName={driverName}
-            selectedId={selectedId} onSelect={setSelectedId} now={now} alertMin={alertMin} docWait={docWait} aiWait={aiWait} />
+            selectedId={selectedId} onSelect={setSelectedId} now={now} alertMin={alertMin} docWait={docWait} aiWait={aiWait} fontSize={font.size} />
         </div>
         <p className="mt-1 text-xs text-slate-500">진행 중인 오더와 최근 7일 오더를 보여 줘요. 줄을 누르면 지도에 표시돼요.</p>
       </div>

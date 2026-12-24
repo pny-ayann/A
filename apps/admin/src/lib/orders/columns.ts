@@ -38,3 +38,7 @@ export function sortRows<T>(rows: T[], key: (r: T) => string | number | null, di
 
 /** 칸 너비(px): 너무 좁거나 넓지 않게 */
 export const clampWidth = (w: number) => Math.min(600, Math.max(48, Math.round(w)));
+
+/** 관제판 글씨 크기(px): 숫자 칸에 넣은 값. 10~30, 비었거나 숫자가 아니면 기본 */
+export const FONT_DEFAULT = 14;
+export const clampFont = (v: string | null) => (v?.trim() && Number.isFinite(Number(v)) ? Math.min(30, Math.max(10, Math.round(Number(v)))) : FONT_DEFAULT);

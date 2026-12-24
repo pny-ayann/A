@@ -42,26 +42,26 @@ const COLS: Col[] = [
     : fmtTime(o.created_at) },
   { id: 'company', head: '업체', sort: (o, n) => n.companyName(o.company_id), cell: (o, c) => c.companyName(o.company_id) },
   // 출발·도착은 전체 주소. 남는 폭을 나눠 쓰고, 길면 다음 줄로. 동네 이름은 마우스를 올리면 보인다
-  { id: 'pickup', head: '출발', td: 'font-bold w-1/2 max-w-0 min-w-[8rem]', sort: o => o.pickup_address, cell: o => (
+  { id: 'pickup', head: '출발', td: 'font-bold w-1/2 max-w-0 min-w-[9em]', sort: o => o.pickup_address, cell: o => (
     <div className="whitespace-normal break-keep leading-snug" title={o.pickup_area ?? undefined}>
-      {o.kind === 'daeri' && <span className="mr-1 rounded bg-daeri px-1 text-xs font-bold text-white">대리</span>}
-      {o.kind === 'docs' && <span className="mr-1 rounded bg-ink px-1 text-xs font-bold text-plate">{kindLabel(o.kind, o.docs_daeri)}</span>}
+      {o.kind === 'daeri' && <span className="mr-1 rounded bg-daeri px-1 text-[0.93em] font-bold text-white">대리</span>}
+      {o.kind === 'docs' && <span className="mr-1 rounded bg-ink px-1 text-[0.93em] font-bold text-plate">{kindLabel(o.kind, o.docs_daeri)}</span>}
       {o.pickup_address}
     </div>
   ) },
-  { id: 'dropoff', head: '도착', td: 'font-bold w-1/2 max-w-0 min-w-[8rem]', sort: o => o.dropoff_address, cell: o => (
+  { id: 'dropoff', head: '도착', td: 'font-bold w-1/2 max-w-0 min-w-[9em]', sort: o => o.dropoff_address, cell: o => (
     <div className="whitespace-normal break-keep leading-snug" title={o.dropoff_area ?? undefined}>{o.dropoff_address}</div>
   ) },
-  { id: 'plate', head: '차량', sort: o => o.vehicle_number, cell: o => o.vehicle_number && <span className="plate text-xs">{o.vehicle_number}</span> },
+  { id: 'plate', head: '차량', sort: o => o.vehicle_number, cell: o => o.vehicle_number && <span className="plate text-[0.93em]">{o.vehicle_number}</span> },
   { id: 'fare', head: '요금', td: 'text-right', sort: o => o.fare, cell: o => <>
-    <b className="font-extrabold">{o.fare.toLocaleString('ko-KR')}원</b> <span className={`rounded px-1 text-xs font-bold text-white ${o.payment_method === 'cash' ? 'bg-ok' : 'bg-postpaid'}`}>{o.payment_method === 'cash' ? '현금' : '후불'}</span>
+    <b className="font-extrabold">{o.fare.toLocaleString('ko-KR')}원</b> <span className={`rounded px-1 text-[0.93em] font-bold text-white ${o.payment_method === 'cash' ? 'bg-ok' : 'bg-postpaid'}`}>{o.payment_method === 'cash' ? '현금' : '후불'}</span>
   </> },
   { id: 'driver', head: '기사', sort: (o, n) => n.driverName(o.driver_id), cell: (o, c) => c.driverName(o.driver_id) },
   { id: 'status', head: '상태', sort: o => STATUS_ORDER.indexOf(o.status), cell: (o, c) => <>
-    <span className={`rounded border px-1.5 py-0.5 text-xs font-bold ${STATUS_COLOR[o.status]}`}>{STATUS_LABEL[o.status]}</span>
-    {c.late && <span className="ml-1 text-xs font-bold text-red-700">배차 늦음</span>}
-    {c.docWait && <span className="ml-1 rounded bg-orange-100 px-1 text-xs font-semibold text-orange-800">서류 확인 대기</span>}
-    {c.aiWait && <span className="ml-1 rounded bg-red-100 px-1 text-xs font-semibold text-red-700" title="휴대폰 AI가 차 사진 문제를 찾았어요. 오더를 열어 사진을 보고 풀 수 있어요">AI 경고</span>}
+    <span className={`rounded border px-1.5 py-0.5 text-[0.93em] font-bold ${STATUS_COLOR[o.status]}`}>{STATUS_LABEL[o.status]}</span>
+    {c.late && <span className="ml-1 text-[0.93em] font-bold text-red-700">배차 늦음</span>}
+    {c.docWait && <span className="ml-1 rounded bg-orange-100 px-1 text-[0.93em] font-semibold text-orange-800">서류 확인 대기</span>}
+    {c.aiWait && <span className="ml-1 rounded bg-red-100 px-1 text-[0.93em] font-semibold text-red-700" title="휴대폰 AI가 차 사진 문제를 찾았어요. 오더를 열어 사진을 보고 풀 수 있어요">AI 경고</span>}
   </> },
 ];
 const IDS = COLS.map(c => c.id);
@@ -104,7 +104,7 @@ function useColumnWidths() {
   return { widths, setWidths, save };
 }
 
-export function OrderTable({ orders, companyName, driverName, selectedId, onSelect, now, alertMin, docWait, aiWait }: {
+export function OrderTable({ orders, companyName, driverName, selectedId, onSelect, now, alertMin, docWait, aiWait, fontSize }: {
   orders: OrderRow[];
   companyName: (id: string) => string;
   driverName: (id: string | null) => string;
@@ -114,6 +114,8 @@ export function OrderTable({ orders, companyName, driverName, selectedId, onSele
   alertMin: number;
   docWait: Set<string>;
   aiWait: Set<string>;
+  /** 표 글씨 크기(px). 안쪽 글씨·표시는 모두 em이라 같이 커진다 */
+  fontSize: number;
 }) {
   const { order, move, reset } = useColumnOrder();
   const [dragging, setDragging] = useState<string | null>(null);
@@ -152,9 +154,9 @@ export function OrderTable({ orders, companyName, driverName, selectedId, onSele
         <button type="button" onClick={() => { reset(); saveWidths({}); }} className="font-semibold text-ink underline">칸 순서·너비 처음대로</button>
       </div>
     )}
-    <table className="w-full text-[0.875rem]">
+    <table className="w-full" style={{ fontSize }}>
       <caption className="sr-only">칸 제목을 누르면 정렬, 끌면 순서 바꾸기, 제목 오른쪽 끝을 끌면 너비 조절. 줄을 한 번 누르면 지도에 표시, 두 번 누르면(또는 Enter) 상세, 오른쪽 클릭하면 상태 바꾸기</caption>
-      <thead className="text-center">
+      <thead className="text-center text-[0.93em]">
         <tr>
           {cols.map((c, i) => (
             <th key={c.id} draggable tabIndex={0} style={sized(c.id)}

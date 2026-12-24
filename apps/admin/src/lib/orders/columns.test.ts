@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampWidth, moveColumn, nextSort, restoreOrder, sortRows } from './columns';
+import { clampFont, clampWidth, moveColumn, nextSort, restoreOrder, sortRows } from './columns';
 
 describe('moveColumn', () => {
   it('끌어 놓은 칸 자리로 옮긴다', () => {
@@ -40,5 +40,11 @@ describe('칸 정렬', () => {
     expect(clampWidth(10)).toBe(48);
     expect(clampWidth(200.6)).toBe(201);
     expect(clampWidth(9999)).toBe(600);
+  });
+  it('글씨 크기는 10~30, 이상한 값은 기본 14', () => {
+    expect(clampFont('18')).toBe(18);
+    expect(clampFont('1')).toBe(10);
+    expect(clampFont('99')).toBe(30);
+    expect([clampFont(''), clampFont(null), clampFont('abc')]).toEqual([14, 14, 14]);
   });
 });
