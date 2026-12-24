@@ -13,7 +13,7 @@ function Gate() {
     return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: color.bg }}><ActivityIndicator size="large" /></View>;
   }
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, headerStyle: { backgroundColor: color.text }, headerTintColor: '#fff', headerTitleStyle: { fontSize: 22, fontWeight: '900' } }}>
       <Stack.Protected guard={route === 'login'}>
         <Stack.Screen name="login" />
       </Stack.Protected>
@@ -46,7 +46,7 @@ function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Gate />
         <PushSetup />
       </AuthProvider>

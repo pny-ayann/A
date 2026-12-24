@@ -9,7 +9,7 @@ import { splitTabs, type ListOrder } from '@/lib/orders/list';
 import { PUSH_RECEIVED } from '@/lib/push/PushSetup';
 import { supabase } from '@/lib/supabase';
 import { kstShort, won } from '@/lib/time';
-import { BigButton, color, Plate, Title } from '@/ui/kit';
+import { BigButton, color, Plate } from '@/ui/kit';
 
 type Row = ListOrder & {
   pickup_area: string | null; pickup_address: string; dropoff_area: string | null; dropoff_address: string;
@@ -17,7 +17,11 @@ type Row = ListOrder & {
 };
 const COLS = 'id, order_no, status, created_at, reserved_at, pickup_area, pickup_address, dropoff_area, dropoff_address, vehicle_number, fare';
 
-const tone = (s: OrderStatus) => (s === 'open' ? color.warn : s === 'completed' ? color.ok : s === 'cancelled' ? color.sub : color.primary);
+/** 상태 표시 색: 접수 대기 검정, 진행 중 노랑, 완료 초록, 취소 회색 */
+const tone = (s: OrderStatus) => (s === 'open' ? { color: color.primary, backgroundColor: color.text }
+  : s === 'completed' ? { color: '#fff', backgroundColor: color.ok }
+  : s === 'cancelled' ? { color: '#fff', backgroundColor: color.sub }
+  : { color: color.onPrimary, backgroundColor: color.primary });
 
 /** 내 업체 오더 (실시간). 진행 중 / 끝난 오더 */
 export default function MyOrders() {
@@ -68,27 +72,27 @@ export default function MyOrders() {
   const list = tab === 'active' ? active : done;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: color.bg }} edges={['top', 'left', 'right']}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 16 }}><Title>내 오더</Title></View>
-      <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingBottom: 8 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: color.text }} edges={['top', 'left', 'right']}>
+      <Text style={{ paddingHorizontal: 16, paddingTop: 12, fontSize: 30, fontWeight: '900', letterSpacing: -0.8, color: '#fff' }}>내 오더</Text>
+      <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}>
         {(['active', 'done'] as const).map(k => (
-          <Pressable key={k} accessibilityRole="button" onPress={() => setTab(k)}
+          <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: tab === k }} onPress={() => setTab(k)}
             style={{
-              flex: 1, minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-              backgroundColor: tab === k ? color.primary : '#fff', borderWidth: 1, borderColor: tab === k ? color.primary : color.line,
+              flex: 1, minHeight: 50, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: tab === k ? color.primary : '#2E3236',
             }}>
-            <Text style={{ fontSize: 17, fontWeight: '700', color: tab === k ? '#fff' : color.text }}>
+            <Text style={{ fontSize: 19, fontWeight: tab === k ? '900' : '700', color: tab === k ? color.onPrimary : '#fff' }}>
               {k === 'active' ? `진행 중 ${active.length}` : `끝난 오더 ${done.length}`}
             </Text>
           </Pressable>
         ))}
       </View>
-      <FlatList data={list} keyExtractor={r => r.id}
+      <FlatList style={{ backgroundColor: color.bg }} data={list} keyExtractor={r => r.id}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} />}
-        contentContainerStyle={{ padding: 16, paddingTop: 8, gap: 10 }}
+        contentContainerStyle={{ gap: 8, paddingBottom: 8 }}
         ListEmptyComponent={
-          <View style={{ gap: 12, marginTop: 40 }}>
-            <Text style={{ fontSize: 17, color: color.sub, textAlign: 'center' }}>
+          <View style={{ gap: 14, padding: 16, paddingTop: 40 }}>
+            <Text style={{ fontSize: 19, color: color.sub, textAlign: 'center' }}>
               {tab === 'active' ? '진행 중인 오더가 없어요.' : '끝난 오더가 없어요.'}
             </Text>
             {tab === 'active' && <BigButton label="오더 접수하기" onPress={() => router.push('/new' as Href)} />}
@@ -96,21 +100,22 @@ export default function MyOrders() {
         }
         renderItem={({ item: r }) => (
           <Pressable accessibilityRole="button" onPress={() => router.push(`/order/${r.id}` as Href)}
-            style={{ backgroundColor: '#fff', borderRadius: 12, padding: 14, gap: 6, borderWidth: 1, borderColor: color.line }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: tone(r.status) }}>{statusLabel(r.status)} <Text style={{ color: color.sub, fontWeight: '400' }}>{r.order_no}</Text></Text>
-              <Text style={{ fontSize: 15, color: color.sub }}>
-                {r.reserved_at ? `[예약] ${kstShort(r.reserved_at)}` : kstShort(r.created_at)}
+            style={({ pressed }) => ({ backgroundColor: '#fff', padding: 16, gap: 8, opacity: pressed ? 0.7 : 1 })}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4 }}>
+              <Text style={[{ fontSize: 17, fontWeight: '900', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 7, overflow: 'hidden' }, tone(r.status)]}>{statusLabel(r.status)}</Text>
+              <Text style={{ fontSize: 17, color: color.sub }}>{r.order_no}</Text>
+              <Text style={{ marginLeft: 'auto', fontSize: 17, fontWeight: r.reserved_at ? '900' : '400', color: r.reserved_at ? color.warn : color.sub }}>
+                {r.reserved_at ? `예약 ${kstShort(r.reserved_at)}` : kstShort(r.created_at)}
               </Text>
             </View>
-            <Text style={{ fontSize: 18, fontWeight: '600', color: color.text }}>
-              {r.pickup_area || r.pickup_address} → {r.dropoff_area || r.dropoff_address}
+            <Text style={{ fontSize: 24, lineHeight: 32, fontWeight: '900', letterSpacing: -0.8, color: color.text }}>
+              {r.pickup_area || r.pickup_address}{'\n'}→ {r.dropoff_area || r.dropoff_address}
             </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <Plate number={r.vehicle_number} />
-              <Text style={{ fontSize: 16, color: color.sub }}>{won(r.fare)}</Text>
+              <Text style={{ fontSize: 24, fontWeight: '900', color: color.text }}>{won(r.fare)}</Text>
             </View>
-            {unread[r.id] ? <Text style={{ fontSize: 15, fontWeight: '700', color: color.danger }}>관제 새 메시지 {unread[r.id]}</Text> : null}
+            {unread[r.id] ? <Text style={{ fontSize: 18, fontWeight: '900', color: color.danger }}>관제 새 메시지 {unread[r.id]}</Text> : null}
           </Pressable>
         )} />
     </SafeAreaView>

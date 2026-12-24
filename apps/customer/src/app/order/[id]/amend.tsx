@@ -1,7 +1,7 @@
 import { calcFare, emptyPlace, errorMessage, type AmendReason, type FareBand, type Place } from '@takson/shared';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, Text } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import { PlaceInput } from '@/components/PlaceInput';
 import { routeKm } from '@/lib/kakao';
 import { amendDefaultFare, fareState } from '@/lib/newOrder/fare';
@@ -9,7 +9,7 @@ import { amendPayload } from '@/lib/orders/actions';
 import { useOrder, type Stop } from '@/lib/orders/useOrder';
 import { supabase } from '@/lib/supabase';
 import { won } from '@/lib/time';
-import { BigButton, Body, Card, color, Field, Notice, Screen } from '@/ui/kit';
+import { BigButton, Body, Card, Chip, Field, Heading, Notice, Screen } from '@/ui/kit';
 
 type Mission = { id: string; name: string; extra_fare: number };
 
@@ -23,16 +23,6 @@ const toPlace = (s: Stop): Place => ({
   address: s.address, detail: s.detail ?? '', area: s.area, lat: s.lat, lng: s.lng,
   contactName: s.contact_name ?? '', contactPhone: s.contact_phone ?? '',
 });
-
-function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress}
-      style={{ minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12,
-        borderWidth: 1, borderColor: on ? color.primary : color.line, backgroundColor: on ? color.primary : '#fff' }}>
-      <Text style={{ fontSize: 16, fontWeight: '700', color: on ? '#fff' : color.text }}>{label}</Text>
-    </Pressable>
-  );
-}
 
 /**
  * 배차 후 변경 (설계 7.2): 도착지 변경·경유지 추가·미션 추가일 때만 요금을 함께 바꿀 수 있다.
@@ -116,7 +106,7 @@ export default function Amend() {
     <Screen>
       <Body sub>지금 요금: {won(order.fare)}</Body>
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: '700' }}>무엇을 바꾸나요?</Text>
+        <Heading>무엇을 바꾸나요?</Heading>
         {REASONS.map(r => <Chip key={r.key} label={r.label} on={reason === r.key} onPress={() => { setReason(r.key); setPlace(emptyPlace()); setMissionId(undefined); setFareText(''); }} />)}
       </Card>
 

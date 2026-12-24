@@ -12,20 +12,10 @@ import { fareState, submitWait } from '@/lib/newOrder/fare';
 import { defaultReserve, kstInputToIso } from '@/lib/newOrder/reserve';
 import { supabase } from '@/lib/supabase';
 import { won } from '@/lib/time';
-import { BigButton, Body, Card, color, Field, Notice, Screen, Title } from '@/ui/kit';
+import { BigButton, Body, Card, Chip, color, Field, Heading, Notice, Screen, Title } from '@/ui/kit';
 
 type Mission = { id: string; name: string; extra_fare: number };
 
-
-function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress}
-      style={{ flex: 1, minHeight: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10,
-        borderWidth: 1, borderColor: on ? color.primary : color.line, backgroundColor: on ? color.primary : '#fff' }}>
-      <Text style={{ fontSize: 16, fontWeight: '700', color: on ? '#fff' : color.text }}>{label}</Text>
-    </Pressable>
-  );
-}
 
 function blankForm(companyId: string, payment: 'cash' | 'postpaid'): OrderForm {
   return {
@@ -146,12 +136,13 @@ export default function NewOrder() {
       <PlaceInput title="도착지" value={form.dropoff} onChange={dropoff => set({ dropoff })} top={top} />
 
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: '700', color: color.text }}>차량</Text>
+        <Heading>차량</Heading>
         <Field label="차량번호 (필수)" value={form.vehicleNumber} onChangeText={vehicleNumber => set({ vehicleNumber })} placeholder="12가3456" />
         <Field label="차종" value={form.vehicleModel} onChangeText={vehicleModel => set({ vehicleModel })} />
         <Field label="색상" value={form.vehicleColor} onChangeText={vehicleColor => set({ vehicleColor })} />
+        <Body style={{ fontWeight: '700' }}>변속기</Body>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Chip label="변속기 모름" on={form.transmission === ''} onPress={() => set({ transmission: '' })} />
+          <Chip label="모름" on={form.transmission === ''} onPress={() => set({ transmission: '' })} />
           <Chip label="오토" on={form.transmission === 'auto'} onPress={() => set({ transmission: 'auto' })} />
           <Chip label="수동" on={form.transmission === 'manual'} onPress={() => set({ transmission: 'manual' })} />
         </View>
@@ -160,7 +151,7 @@ export default function NewOrder() {
 
       {missions.length > 0 && (
         <Card>
-          <Text style={{ fontSize: 17, fontWeight: '700', color: color.text }}>미션 (선택)</Text>
+          <Heading>미션 (선택)</Heading>
           {missions.map(m => {
             const on = form.missionIds.includes(m.id);
             return (
@@ -199,8 +190,8 @@ export default function NewOrder() {
             setEdited(digits === '' ? null : Number(digits));
           }} />
         {edited !== null && fs.auto !== null && edited !== fs.auto && (
-          <Pressable accessibilityRole="button" onPress={() => { setEdited(null); setFareText(''); }}>
-            <Text style={{ fontSize: 15, color: color.primary }}>자동 요금({won(fs.auto)})으로 되돌리기</Text>
+          <Pressable accessibilityRole="button" hitSlop={10} onPress={() => { setEdited(null); setFareText(''); }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', textDecorationLine: 'underline', color: color.text }}>자동 요금({won(fs.auto)})으로 되돌리기</Text>
           </Pressable>
         )}
       </Card>
