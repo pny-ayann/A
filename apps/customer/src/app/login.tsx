@@ -1,4 +1,4 @@
-import { errorMessage, loginIdToEmail } from '@takson/shared';
+import { errorMessage, loginErrorMessage, loginIdToEmail } from '@takson/shared';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { BigButton, Field, Notice, Screen, Title } from '@/ui/kit';
@@ -17,7 +17,7 @@ export default function Login() {
     setBusy(true);
     const { error: e } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (e) setError('아이디나 비밀번호가 맞지 않아요.');
+    if (e) setError(loginErrorMessage(e));
   }
 
   return (
