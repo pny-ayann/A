@@ -97,13 +97,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     <div className="mx-auto max-w-7xl">
     <div className="min-w-0 space-y-4">
       {/* 스크롤해도 맨 위에 붙어 있는 줄: 목록으로, 저장(아래 '오더 내용 수정'을 저장) */}
-      <div className="sticky top-0 z-20 -mx-6 -mt-6 flex flex-wrap items-center gap-3 border-b bg-[#f0f1ee] px-6 py-2">
+      <div className="sticky top-0 z-20 -mx-6 -mt-6 flex flex-wrap items-center gap-3 border-b bg-[#f1f2f3] px-6 py-2">
         <Link href="/orders" className="rounded border bg-white px-3 py-1.5 text-sm font-semibold hover:bg-slate-50">← 목록</Link>
-        <button type="submit" form="order-edit" className="rounded bg-road px-4 py-1.5 text-sm font-semibold text-white">저장</button>
-        <h1 className="text-xl font-bold">{order.order_no} · {company?.name ?? '?'} · {order.pickup_area ?? '?'} → {order.dropoff_area ?? '?'}</h1>
-        <span className="rounded bg-ink px-2 py-0.5 text-sm text-white">{STATUS_LABEL[status]}</span>
-        {order.kind === 'daeri' && <span className="rounded bg-purple-100 px-2 py-0.5 text-xs text-purple-700">대리</span>}
-        {order.kind === 'docs' && <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-800">{kindLabel(order.kind as OrderKind, order.docs_daeri)} · {capitalName ?? '?'}</span>}
+        <button type="submit" form="order-edit" className="rounded border-2 border-ink bg-plate px-4 py-1.5 text-sm font-extrabold text-ink">저장</button>
+        <h1 className="text-2xl font-black">{order.order_no} · {company?.name ?? '?'} · {order.pickup_area ?? '?'} → {order.dropoff_area ?? '?'}</h1>
+        <span className="rounded bg-ink px-2 py-0.5 text-sm font-bold text-plate">{STATUS_LABEL[status]}</span>
+        {order.kind === 'daeri' && <span className="rounded bg-daeri px-2 py-0.5 text-xs font-bold text-white">대리</span>}
+        {order.kind === 'docs' && <span className="rounded bg-ink px-2 py-0.5 text-xs font-bold text-plate">{kindLabel(order.kind as OrderKind, order.docs_daeri)} · {capitalName ?? '?'}</span>}
         {order.dispatch_mode === 'staff_only' && <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">관제 배차 전용</span>}
         <div id="order-save-note" className="ml-auto text-sm" />
       </div>

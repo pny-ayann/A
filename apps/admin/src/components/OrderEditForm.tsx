@@ -69,7 +69,7 @@ export function OrderEditForm({ orderId, initial, updatedAt, companies, capitals
 
   return (
     <form id="order-edit" onSubmit={e => { e.preventDefault(); if (!pending) submit(); }} className="space-y-3 rounded border bg-white p-3">
-      <h2 className="font-semibold">오더 내용 수정</h2>
+      <h2 className="text-lg font-black">오더 내용 수정</h2>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <select aria-label="업체" value={f.companyId} onChange={e => patch({ companyId: e.target.value })} className={input}>
           {companies.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -155,7 +155,7 @@ export function OrderEditForm({ orderId, initial, updatedAt, companies, capitals
         </label>
         {(moved || missionsChanged) && <span className="text-xs text-amber-700">{moved ? '주소' : '미션'}이 바뀌었어요. 요금은 자동으로 안 바뀌니 맞는지 확인해 주세요.</span>}
         <button type="submit" disabled={pending}
-          className="ml-auto rounded bg-road px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50">
+          className="ml-auto rounded border-2 border-ink bg-plate px-4 py-1.5 text-sm font-extrabold text-ink disabled:opacity-50">
           {pending ? '저장 중…' : '저장'}
         </button>
       </div>

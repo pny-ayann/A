@@ -35,7 +35,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   return (
     <div className="max-w-6xl space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">업체 정산</h1>
+        <h1 className="text-xl font-black">업체 정산</h1>
         <form method="get" className="flex items-center gap-2">
           <input type="month" name="month" defaultValue={month} aria-label="정산 달" className={inputCls} />
           <button className="rounded border px-3 py-1 text-sm hover:bg-slate-50">보기</button>
@@ -71,8 +71,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                   </span>
                 </td>
                 <td className="space-x-2 text-right whitespace-nowrap">
-                  <Link href={`/admin/billing/${r.company_id}?month=${month}`} className="text-road underline">보기</Link>
-                  <a href={`/api/billing/excel?company=${r.company_id}&month=${month}`} className="text-road underline">엑셀</a>
+                  <Link href={`/admin/billing/${r.company_id}?month=${month}`} className="font-semibold text-ink underline">보기</Link>
+                  <a href={`/api/billing/excel?company=${r.company_id}&month=${month}`} className="font-semibold text-ink underline">엑셀</a>
                 </td>
               </tr>
             ))}
@@ -81,7 +81,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       )}
 
       <section className="space-y-2">
-        <h2 className="font-semibold">미수금 합계 {won(dueTotal)}</h2>
+        <h2 className="text-lg font-black">미수금 합계 {won(dueTotal)}</h2>
         <p className="text-xs text-slate-500">지난 달까지 아직 다 받지 못한 금액이에요. 이번 달은 진행 중이라 넣지 않아요.</p>
         {dues.error ? null : dueList.length === 0 ? (
           <p className="text-sm text-slate-500">미수금이 없어요.</p>
@@ -92,7 +92,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 <span className="w-40">{d.company_name}</span>
                 <span className="w-28">{label(ym(d.month))}</span>
                 <span className="w-28 text-right font-semibold">{won(d.due)}</span>
-                <Link href={`/admin/billing/${d.company_id}?month=${ym(d.month)}`} className="text-road underline">보기</Link>
+                <Link href={`/admin/billing/${d.company_id}?month=${ym(d.month)}`} className="font-semibold text-ink underline">보기</Link>
               </li>
             ))}
           </ul>

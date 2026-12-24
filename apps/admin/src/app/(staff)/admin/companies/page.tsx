@@ -49,7 +49,7 @@ export default async function CompaniesPage() {
   return (
     <div className="max-w-5xl space-y-8">
       <section>
-        <h1 className="mb-4 text-xl font-bold">{isAdmin ? '업체 관리' : '업체 조회'}</h1>
+        <h1 className="mb-4 text-xl font-black">{isAdmin ? '업체 관리' : '업체 조회'}</h1>
         <div className="space-y-6">
           {list.map(c => {
             const people = (staff.data ?? []).filter(p => p.company_id === c.id);
@@ -79,7 +79,7 @@ export default async function CompaniesPage() {
       </section>
       {isAdmin && (
         <section className="border-t pt-6">
-          <h2 className="mb-3 text-lg font-bold">새 업체 등록</h2>
+          <h2 className="mb-3 text-lg font-black">새 업체 등록</h2>
           <ActionForm action={saveCompany} submit="업체 등록" primary><CompanyFields /></ActionForm>
         </section>
       )}

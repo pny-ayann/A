@@ -32,8 +32,8 @@ export default async function DriverWalletPage({ params }: { params: Promise<{ d
 
   return (
     <div className="max-w-4xl space-y-5">
-      <Link href="/admin/wallets" className="text-sm text-road underline">← 충전금</Link>
-      <h1 className="text-xl font-bold">{d.name ?? d.login_id} 충전금</h1>
+      <Link href="/admin/wallets" className="text-sm font-semibold text-ink underline">← 충전금</Link>
+      <h1 className="text-xl font-black">{d.name ?? d.login_id} 충전금</h1>
       <div className="flex gap-6 text-sm">
         <div>잔액 <b className={s.balance < 0 ? 'text-red-600' : ''}>{won(s.balance)}</b></div>
         <div>출금 가능 <b>{won(s.withdrawable)}</b></div>
@@ -42,14 +42,14 @@ export default async function DriverWalletPage({ params }: { params: Promise<{ d
       </div>
 
       <section className="space-y-2 rounded border p-3">
-        <h2 className="font-semibold">충전 (기사님이 입금한 돈)</h2>
+        <h2 className="text-lg font-black">충전 (기사님이 입금한 돈)</h2>
         <ActionForm action={walletEntry} submit="충전" primary>
           <input type="hidden" name="driver" value={driverId} />
           <input type="hidden" name="kind" value="topup" />
           <input name="amount" placeholder="금액 (원)" aria-label="충전 금액" required className={`${inputCls} w-36 text-right`} />
           <input name="reason" placeholder="메모 (선택)" aria-label="충전 메모" className={`${inputCls} w-64`} />
         </ActionForm>
-        <h2 className="pt-2 font-semibold">조정 (+ 또는 −, 사유 필수)</h2>
+        <h2 className="pt-2 text-lg font-black">조정 (+ 또는 −, 사유 필수)</h2>
         <ActionForm action={walletEntry} submit="조정">
           <input type="hidden" name="driver" value={driverId} />
           <input type="hidden" name="kind" value="adjust" />

@@ -101,7 +101,7 @@ export function CapitalManager() {
         <input aria-label="캐피탈 회사 이름" placeholder="새 캐피탈 회사 (예: KB할부)" value={name}
           onChange={e => setName(e.target.value)} className={`${input} w-64`} />
         <button type="button" disabled={busy || !name.trim()} onClick={() => void addCompany()}
-          className="rounded bg-road px-3 py-1 text-sm text-white disabled:opacity-40">추가</button>
+          className="rounded border-2 border-ink bg-plate px-3 py-1 text-sm font-extrabold text-ink disabled:opacity-40">추가</button>
       </div>
       {msg && <p className="text-sm text-red-700">{msg}</p>}
       <ul className="divide-y rounded border bg-white">

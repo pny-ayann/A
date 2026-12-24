@@ -80,7 +80,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-3">
-      <h1 className="text-xl font-bold">변경 기록</h1>
+      <h1 className="text-xl font-black">변경 기록</h1>
       <p className="text-sm text-slate-500">오더·업체·계정·설정·요금표·미션이 바뀔 때마다 서버가 자동으로 남긴 기록이에요. 지우거나 고칠 수 없어요.</p>
 
       <form className="flex flex-wrap items-center gap-2 text-sm">
@@ -103,7 +103,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         <p className="text-sm text-slate-500">조건에 맞는 기록이 없어요.</p>
       ) : (
         <table className="w-full rounded border bg-white text-sm">
-          <thead className="bg-slate-100 text-left text-xs text-slate-600">
+          <thead className="text-left">
             <tr><th className="px-2 py-1.5">시각</th><th className="px-2">누가</th><th className="px-2">무엇을</th><th className="px-2">바뀐 내용</th></tr>
           </thead>
           <tbody>
@@ -114,7 +114,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
                 <td className="px-2 whitespace-nowrap">
                   {TABLE_LABEL[r.table_name] ?? r.table_name} {ACTION_LABEL[r.action] ?? r.action}
                   {r.table_name === 'orders' && r.row_id && (
-                    <Link href={`/orders/${r.row_id}`} className="ml-1 text-xs text-road hover:underline">오더 보기</Link>
+                    <Link href={`/orders/${r.row_id}`} className="ml-1 text-xs font-semibold text-ink underline">오더 보기</Link>
                   )}
                 </td>
                 <td className="px-2 py-1.5"><Changes row={r} nameOf={nameOf} /></td>

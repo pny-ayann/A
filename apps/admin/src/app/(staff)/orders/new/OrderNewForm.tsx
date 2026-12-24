@@ -123,8 +123,8 @@ export function OrderNewForm({ companies, bands, missions, capitals }: {
             {top.map(p => (
               <span key={`${p.address}|${p.detail}`} className="flex items-center gap-1 rounded-full border bg-white px-3 py-1 text-xs">
                 <span title={p.address}>{p.area ?? p.address}{p.detail ? ` · ${p.detail}` : ''}</span>
-                <button type="button" onClick={() => fillFromTop(p, 'pickup')} className="text-road hover:underline">출발</button>
-                <button type="button" onClick={() => fillFromTop(p, 'dropoff')} className="text-road hover:underline">도착</button>
+                <button type="button" onClick={() => fillFromTop(p, 'pickup')} className="font-semibold text-ink underline">출발</button>
+                <button type="button" onClick={() => fillFromTop(p, 'dropoff')} className="font-semibold text-ink underline">도착</button>
               </span>
             ))}
           </div>
@@ -214,7 +214,7 @@ export function OrderNewForm({ companies, bands, missions, capitals }: {
           </button>
         )}
         <button type="button" onClick={submit} disabled={pending}
-          className="ml-auto rounded bg-road px-5 py-2 font-semibold text-white disabled:opacity-50">
+          className="ml-auto rounded border-2 border-ink bg-plate px-5 py-2 font-extrabold text-ink disabled:opacity-50">
           {pending ? '접수 중…' : '접수'}
         </button>
       </section>

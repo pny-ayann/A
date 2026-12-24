@@ -33,7 +33,7 @@ export function FareBandEditor({ initial }: { initial: FareBandInput[] }) {
     <div className="space-y-3">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b text-left text-slate-600">
+          <tr className="border-b text-left">
             <th className="py-2">최대 거리 (km)</th><th>요금 (원)</th><th className="w-16" />
           </tr>
         </thead>
@@ -60,7 +60,7 @@ export function FareBandEditor({ initial }: { initial: FareBandInput[] }) {
         <button type="button" onClick={() => setRows(rs => [...rs, { key: nextKey++, max_km: '', fare: '' }])}
           className="rounded border px-3 py-1.5 text-sm hover:bg-slate-50">구간 추가</button>
         <button type="button" onClick={save} disabled={pending}
-          className="rounded bg-road px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50">
+          className="rounded border-2 border-ink bg-plate px-4 py-1.5 text-sm font-extrabold text-ink disabled:opacity-50">
           {pending ? '저장 중…' : '요금표 저장'}
         </button>
         <Notice result={result} />

@@ -26,5 +26,3 @@ export function isUnassignedOverdue(
   return now.getTime() >= deadline;
 }
 
-/** 지역이 없으면 주소 앞 두 마디 (예: '서울 중구') */
-export const placeOf = (area: string | null, address: string) => area || address.split(' ').slice(0, 2).join(' ');

@@ -25,7 +25,7 @@ export default async function WalletsPage() {
   if (!startedAt) {
     return (
       <div className="max-w-3xl space-y-4">
-        <h1 className="text-xl font-bold">정산 시작</h1>
+        <h1 className="text-xl font-black">정산 시작</h1>
         <p className="text-sm text-slate-600">
           지금 각 기사님 가상계좌에 남아 있는 금액을 그대로 넣어 주세요. [정산 시작]을 누르면 그 금액이 &lsquo;시작 잔액&rsquo;으로 들어가고,
           그 순간부터 끝나는 오더가 자동으로 정산돼요. 한 번만 할 수 있어요. 빈 칸은 0원이에요.
@@ -59,7 +59,7 @@ export default async function WalletsPage() {
   const show = (s: Summary | null, k: keyof Summary) => (s ? won(s[k]) : '—');
   return (
     <div className="max-w-4xl space-y-4">
-      <h1 className="text-xl font-bold">충전금</h1>
+      <h1 className="text-xl font-black">충전금</h1>
       <p className="text-sm text-slate-600">정산 시작: {kst(startedAt)} · 잔액이 마이너스면 오더를 잡거나 배정받을 수 없어요.</p>
       {sums.includes(null) && <p className="text-sm text-red-600">일부 기사 잔액을 불러오지 못했어요(—). 잠시 뒤 새로고침해 주세요.</p>}
       <table className="w-full text-sm">
@@ -71,7 +71,7 @@ export default async function WalletsPage() {
               <td className={`text-right font-semibold ${(sums[i]?.balance ?? 0) < 0 ? 'text-red-600' : ''}`}>{show(sums[i]!, 'balance')}</td>
               <td className="text-right">{show(sums[i]!, 'withdrawable')}</td>
               <td className="text-right text-slate-500">{show(sums[i]!, 'pending')}</td>
-              <td className="text-right"><Link href={`/admin/wallets/${d.id}`} className="text-road underline">장부</Link></td>
+              <td className="text-right"><Link href={`/admin/wallets/${d.id}`} className="font-semibold text-ink underline">장부</Link></td>
             </tr>
           ))}
         </tbody>

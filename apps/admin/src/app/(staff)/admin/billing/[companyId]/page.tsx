@@ -33,11 +33,11 @@ export default async function CompanyBillingPage({ params, searchParams }: {
 
   return (
     <div className="max-w-5xl space-y-4">
-      <Link href={`/admin/billing?month=${month}`} className="text-sm text-road underline">← 업체 정산</Link>
+      <Link href={`/admin/billing?month=${month}`} className="text-sm font-semibold text-ink underline">← 업체 정산</Link>
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">{name} 정산서</h1>
+        <h1 className="text-xl font-black">{name} 정산서</h1>
         <a href={`/api/billing/excel?company=${companyId}&month=${month}`}
-          className="rounded bg-road px-3 py-1 text-sm font-semibold text-white">엑셀 내려받기</a>
+          className="rounded border-2 border-ink bg-plate px-3 py-1 text-sm font-extrabold text-ink">엑셀 내려받기</a>
       </div>
       <p className="text-sm text-slate-600">기간 {monthRange(month)}</p>
       {failed && <p className="text-sm text-red-600">정산서를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>}

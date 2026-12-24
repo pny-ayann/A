@@ -39,7 +39,7 @@ export function StatusPanel({ orderId, status, hasDriver, missing }: {
 
   return (
     <section className="rounded border bg-white p-3">
-      <h2 className="mb-2 font-semibold">상태 바꾸기</h2>
+      <h2 className="mb-2 text-lg font-black">상태 바꾸기</h2>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm">지금: <b>{STATUS_LABEL[status]}</b> →</span>
         <select aria-label="바꿀 상태" value={to} onChange={e => setTo(e.target.value as OrderStatus | '')} className={input}>
@@ -50,7 +50,7 @@ export function StatusPanel({ orderId, status, hasDriver, missing }: {
           placeholder={required ? '사유 (필수)' : '사유 (선택)'}
           className={`${input} min-w-0 flex-1 ${required && !reason.trim() ? 'border-red-400' : ''}`} />
         <button type="button" onClick={submit} disabled={pending || !to || (required && !reason.trim())}
-          className="rounded bg-ink px-3 py-1 text-sm text-white disabled:opacity-50">
+          className="rounded border-2 border-ink bg-plate px-3 py-1 text-sm font-extrabold text-ink disabled:opacity-50">
           {pending ? '처리 중…' : '바꾸기'}
         </button>
       </div>

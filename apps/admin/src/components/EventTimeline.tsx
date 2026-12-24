@@ -10,7 +10,7 @@ const kst = (iso: string) => new Intl.DateTimeFormat('ko-KR', {
 export function EventTimeline({ events }: { events: TimelineEvent[] }) {
   return (
     <section className="rounded border bg-white p-3">
-      <h2 className="mb-2 font-semibold">이력</h2>
+      <h2 className="mb-2 text-lg font-black">이력</h2>
       {events.length === 0
         ? <p className="text-sm text-slate-500">아직 이력이 없어요.</p>
         : (

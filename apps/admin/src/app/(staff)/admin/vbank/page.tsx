@@ -35,14 +35,14 @@ export default async function VbankPage() {
 
   return (
     <div className="max-w-5xl space-y-6">
-      <h1 className="text-xl font-bold">가상계좌</h1>
+      <h1 className="text-xl font-black">가상계좌</h1>
       <p className="text-sm text-slate-600">
         기사 계좌로 들어온 돈은 충전금에 바로 더해지고, 업체 계좌로 들어온 돈은 가장 오래된 미입금 달 청구금액과 같으면 입금 체크돼요.
         다르면 &lsquo;확인 필요&rsquo;로 남아요. 지금은 은행과 연결 전이라 아래 가짜 입금으로만 시험할 수 있어요.
       </p>
 
       <section className="space-y-2">
-        <h2 className="font-semibold">계좌 등록</h2>
+        <h2 className="text-lg font-black">계좌 등록</h2>
         <ActionForm action={addVirtualAccount} submit="등록">
           <select name="owner" aria-label="기사 또는 업체" required className={inputCls} defaultValue="">
             <option value="" disabled>기사·업체 고르기</option>
@@ -78,7 +78,7 @@ export default async function VbankPage() {
       </section>
 
       <section className="space-y-2 rounded border border-amber-300 bg-amber-50 p-3">
-        <h2 className="font-semibold">가짜 입금 (시험용)</h2>
+        <h2 className="text-lg font-black">가짜 입금 (시험용)</h2>
         <ActionForm action={fakeDeposit} submit="가짜 입금 보내기">
           <select name="account_no" aria-label="입금할 계좌" required className={inputCls} defaultValue="">
             <option value="" disabled>계좌 고르기</option>
@@ -90,7 +90,7 @@ export default async function VbankPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 font-semibold">입금 기록</h2>
+        <h2 className="mb-2 text-lg font-black">입금 기록</h2>
         {deps.error && <p className="text-sm text-red-600">입금 기록을 불러오지 못했어요.</p>}
         {!deps.error && deposits.length === 0 && <p className="text-sm text-slate-500">아직 입금이 없어요.</p>}
         {deposits.length > 0 && (

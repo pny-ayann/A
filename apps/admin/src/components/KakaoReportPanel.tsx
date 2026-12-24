@@ -69,7 +69,7 @@ export function KakaoReportPanel({ orderId, vehicle, initialArea, hasRegistratio
 
   return (
     <section className="rounded border bg-white p-3">
-      <h2 className="mb-2 font-semibold">출발 보고 카톡 보내기</h2>
+      <h2 className="mb-2 text-lg font-black">출발 보고 카톡 보내기</h2>
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         <fieldset className="flex gap-3">
           <legend className="sr-only">차량 구분</legend>
