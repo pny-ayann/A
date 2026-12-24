@@ -1,4 +1,4 @@
-import { errorMessage, loginIdToEmail } from '@takson/shared';
+import { errorMessage, loginErrorMessage, loginIdToEmail } from '@takson/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -17,7 +17,7 @@ export default function Login() {
     try { email = loginIdToEmail(loginId); } catch { setError(errorMessage('INVALID_LOGIN_ID')); return; }
     setBusy(true);
     const { data, error: e } = await supabase.auth.signInWithPassword({ email, password });
-    if (e || !data.user) { setBusy(false); setError('아이디나 비밀번호가 맞지 않아요.'); return; }
+    if (e || !data.user) { setBusy(false); setError(loginErrorMessage(e)); return; }
     const { data: p } = await supabase.from('profiles').select('id, role, name, driver_status').eq('id', data.user.id).maybeSingle();
     if (routeFor(p as DriverProfile | null) === 'not-driver') {
       await supabase.auth.signOut();
