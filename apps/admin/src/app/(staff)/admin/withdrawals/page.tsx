@@ -33,10 +33,10 @@ export default async function WithdrawalsPage() {
 
   return (
     <div className="max-w-5xl space-y-6">
-      <h1 className="text-xl font-bold">출금 신청</h1>
+      <h1 className="text-xl font-black">출금 신청</h1>
       {auto && (
         <section className="space-y-2 rounded border p-3 text-sm">
-          <h2 className="font-semibold">자동 송금 {auto.auto_payout_enabled ? <span className="text-green-700">켜짐</span> : <span className="text-red-600">꺼짐</span>}</h2>
+          <h2 className="text-lg font-black">자동 송금 {auto.auto_payout_enabled ? <span className="text-green-700">켜짐</span> : <span className="text-red-600">꺼짐</span>}</h2>
           <p className="text-slate-600">기사님이 신청하면 바로 보내요. 하루 한도를 넘거나 계좌를 바꾼 지 얼마 안 됐으면 아래 대기로 와요. 지금은 시험용 가짜 은행이에요.</p>
           {me?.staff_level === 'admin' && (
             <ActionForm action={saveAutoPayout} submit="저장">
@@ -50,7 +50,7 @@ export default async function WithdrawalsPage() {
       <section className="space-y-3">
         {reqs.error
           ? <p className="text-sm text-red-600">출금 신청을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>
-          : <h2 className="font-semibold">대기 {waiting.length}건</h2>}
+          : <h2 className="text-lg font-black">대기 {waiting.length}건</h2>}
         {!reqs.error && waiting.length === 0 && <p className="text-sm text-slate-500">처리할 신청이 없어요.</p>}
         {waiting.map(r => (
           <div key={r.id} className="space-y-2 rounded border p-3 text-sm">
@@ -69,7 +69,7 @@ export default async function WithdrawalsPage() {
         ))}
       </section>
       <section>
-        <h2 className="mb-2 font-semibold">처리한 신청</h2>
+        <h2 className="mb-2 text-lg font-black">처리한 신청</h2>
         <table className="w-full text-sm">
           <thead><tr className="border-b text-left"><th className="py-1">신청</th><th>기사</th><th className="text-right">금액</th><th className="pl-4">계좌</th><th>결과</th><th>처리</th></tr></thead>
           <tbody>

@@ -41,18 +41,18 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
   return (
     <div className="max-w-6xl space-y-8">
       <section>
-        <h1 className="mb-3 text-xl font-bold">{isAdmin ? '기사 관리' : '기사 조회'}</h1>
+        <h1 className="mb-3 text-xl font-black">{isAdmin ? '기사 관리' : '기사 조회'}</h1>
         <div className="mb-4 flex gap-2 text-sm">
           {FILTERS.map(f => (
             <Link key={f.key} href={f.key ? `/admin/drivers?status=${f.key}` : '/admin/drivers'}
-              className={`rounded border px-3 py-1 ${status === f.key ? 'bg-ink text-white' : 'hover:bg-slate-50'}`}>
+              className={`rounded border-2 border-ink px-3 py-1 font-bold ${status === f.key ? 'bg-plate' : 'bg-white hover:bg-slate-50'}`}>
               {f.label}
             </Link>
           ))}
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b text-left text-slate-600">
+            <tr className="border-b text-left">
               <th className="py-2">이름</th><th>아이디·전화</th><th>상태</th><th className="pr-4 text-right">충전금</th><th>반납</th>{isAdmin && <th>수수료율</th>}
             </tr>
           </thead>
@@ -97,7 +97,7 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
         {drivers.data?.length === 0 && <p className="mt-3 text-sm text-slate-500">해당하는 기사가 없어요.</p>}
       </section>
       {isAdmin && <section className="border-t pt-6">
-        <h2 className="mb-1 text-lg font-bold">기사 계정 발급</h2>
+        <h2 className="mb-1 text-lg font-black">기사 계정 발급</h2>
         <p className="mb-3 text-sm text-slate-600">여기서 만든 기사는 바로 승인 상태예요.</p>
         <ActionForm action={issueAccount} submit="발급" primary>
           <input type="hidden" name="role" value="driver" />

@@ -11,7 +11,7 @@ export default async function NewOrderPage() {
   ]);
   return (
     <div className="max-w-4xl">
-      <h1 className="mb-4 text-xl font-bold">오더 접수</h1>
+      <h1 className="mb-4 text-xl font-black">오더 접수</h1>
       <OrderNewForm
         companies={companies.data ?? []}
         bands={(bands.data ?? []).map(b => ({ max_km: Number(b.max_km), fare: b.fare }))}

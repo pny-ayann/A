@@ -59,7 +59,7 @@ export function DocReviewPanel({ orderId, capitalName, sealCount, docs }: {
             </figcaption>
             {d.id && d.status !== 'approved' && (
               <button type="button" disabled={pending} onClick={() => act(d, true)}
-                className="w-full rounded bg-road px-2 py-0.5 text-xs text-white disabled:opacity-40">인정</button>
+                className="w-full rounded border-2 border-ink bg-plate px-2 py-0.5 text-xs font-extrabold text-ink disabled:opacity-40">인정</button>
             )}
             {d.id && d.status !== 'rejected' && <RejectForm busy={pending} onReject={reason => act(d, false, reason)} />}
           </figure>

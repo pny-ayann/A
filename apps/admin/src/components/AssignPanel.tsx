@@ -42,7 +42,7 @@ export function AssignPanel({ orderId, status, driverName }: { orderId: string; 
 
   return (
     <section className="rounded border bg-white p-3">
-      <h2 className="mb-2 font-semibold">배차</h2>
+      <h2 className="mb-2 text-lg font-black">배차</h2>
       <p className="mb-2 text-sm">지금 기사: <b>{driverName ?? '없음'}</b></p>
 
       {canAssign && (
@@ -55,7 +55,7 @@ export function AssignPanel({ orderId, status, driverName }: { orderId: string; 
               ? <p className="mt-2 text-sm text-slate-500">승인된 기사가 없어요.</p>
               : (
                 <table className="mt-2 w-full text-sm">
-                  <thead className="text-left text-slate-500">
+                  <thead className="text-left">
                     <tr><th>이름</th><th>출발지까지</th><th>진행 중</th><th>충전금</th><th>주의</th><th /></tr>
                   </thead>
                   <tbody>
