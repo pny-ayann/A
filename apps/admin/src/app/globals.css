@@ -9,6 +9,7 @@
   --color-ok: #146c34;
   --color-reserved: #c4006e;
   --color-daeri: #1557d6;
+  --color-postpaid: #c21f12;
 
   /* 기본보다 조금 크게: 앱처럼 잘 읽히면서 관제판 한 줄은 유지 */
   --text-xs: 0.8125rem;

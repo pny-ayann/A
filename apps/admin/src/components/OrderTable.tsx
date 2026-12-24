@@ -30,7 +30,7 @@ type Ctx = {
 };
 type Names = Pick<Ctx, 'companyName' | 'driverName'>;
 type Col = {
-  id: string; head: string; th?: string; td?: string; cell: (o: OrderRow, c: Ctx) => ReactNode;
+  id: string; head: string; td?: string; cell: (o: OrderRow, c: Ctx) => ReactNode;
   /** 제목을 눌러 정렬할 때 쓰는 값 */
   sort: (o: OrderRow, n: Names) => string | number | null;
 };
@@ -53,8 +53,8 @@ const COLS: Col[] = [
     <div className="whitespace-normal break-keep leading-snug" title={o.dropoff_area ?? undefined}>{o.dropoff_address}</div>
   ) },
   { id: 'plate', head: '차량', sort: o => o.vehicle_number, cell: o => o.vehicle_number && <span className="plate text-xs">{o.vehicle_number}</span> },
-  { id: 'fare', head: '요금', th: 'text-right', td: 'text-right', sort: o => o.fare, cell: o => <>
-    <b className="font-extrabold">{o.fare.toLocaleString('ko-KR')}원</b> <span className="text-xs text-slate-500">{o.payment_method === 'cash' ? '현금' : '후불'}</span>
+  { id: 'fare', head: '요금', td: 'text-right', sort: o => o.fare, cell: o => <>
+    <b className="font-extrabold">{o.fare.toLocaleString('ko-KR')}원</b> <span className={`rounded px-1 text-xs font-bold text-white ${o.payment_method === 'cash' ? 'bg-ok' : 'bg-postpaid'}`}>{o.payment_method === 'cash' ? '현금' : '후불'}</span>
   </> },
   { id: 'driver', head: '기사', sort: (o, n) => n.driverName(o.driver_id), cell: (o, c) => c.driverName(o.driver_id) },
   { id: 'status', head: '상태', sort: o => STATUS_ORDER.indexOf(o.status), cell: (o, c) => <>
@@ -154,7 +154,7 @@ export function OrderTable({ orders, companyName, driverName, selectedId, onSele
     )}
     <table className="w-full text-[0.875rem]">
       <caption className="sr-only">칸 제목을 누르면 정렬, 끌면 순서 바꾸기, 제목 오른쪽 끝을 끌면 너비 조절. 줄을 한 번 누르면 지도에 표시, 두 번 누르면(또는 Enter) 상세, 오른쪽 클릭하면 상태 바꾸기</caption>
-      <thead className="text-left">
+      <thead className="text-center">
         <tr>
           {cols.map((c, i) => (
             <th key={c.id} draggable tabIndex={0} style={sized(c.id)}
@@ -171,7 +171,7 @@ export function OrderTable({ orders, companyName, driverName, selectedId, onSele
                 if (to) { e.preventDefault(); move(c.id, to.id); }
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSort(cur => nextSort(cur, c.id)); }
               }}
-              className={`relative cursor-pointer select-none px-1.5 py-1.5 whitespace-nowrap hover:bg-ink-2 ${c.th ?? ''} ${dragging === c.id ? 'opacity-40' : ''} ${over === c.id && dragging !== c.id ? 'bg-ink-2' : ''}`}>
+              className={`relative cursor-pointer select-none px-1.5 py-1.5 whitespace-nowrap hover:bg-ink-2 ${dragging === c.id ? 'opacity-40' : ''} ${over === c.id && dragging !== c.id ? 'bg-ink-2' : ''}`}>
               {c.head}
               {sort?.col === c.id && <span aria-hidden className="ml-1">{sort.dir === 'asc' ? '▲' : '▼'}</span>}
               <span role="separator" aria-orientation="vertical" aria-label={`${c.head} 칸 너비 (← → 키)`} tabIndex={0}
